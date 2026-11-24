@@ -7,9 +7,12 @@
 
 <!-- FOCUS:START -->
 ## 🎯 FOKUS SEKARANG (WIP = 1)
-**M1 alur inti LULUS tes editor (user 2026-11-16): NX-12 combat, NX-14 hasil, NX-15 faksi, NX-16 upgrade.** Backend 135 tes hijau (Claude-run).
-Sisa M1: **NX-13 lobby** — fungsional (dilalui saat tes), tapi sedang **di-redesign** (NX-IN-LOBBY poin 1b/2/4) + **ranked-tanpa-bot ✅ kode** (PlayerCount 2/3/10, tanpa CodeGen) + **practice statistik tanpa DB ✅ kode** — menunggu tes editor.
-Pilihan user untuk langkah berikut: (a) ranked-no-bot flag · (b) lanjut redesign lobby (loop screenshot) · (c) mulai M2 (NX-20 stats / NX-21 Disputed / NX-22 Hero Favorit — kode M2 sudah ada, perlu tes editor).
+**✅ M1 SELESAI (2026-11-24).** Mandatori NX-12/14/15/16 user-verified 2026-11-16, kini **dijaga regresi E2E otomatis**:
+suite `Nexus.Tests.PlayMode` (`NexusE2E.cs`) **9 tes → 8 hijau / 1 skip** (Overload ditunda, butuh balance TTK).
+Cakupan: Practice Result+damage+stats+tiebreak (NX-12b/NX-14), Ranked-tanpa-bot, AFK-forfeit & Ganti-hero (NX-12),
+Lobby slider+Settings fungsional (NX-13), Profil shell+badge (NX-14), **Faksi onboarding (NX-15)**, Settings res/mode/fps+Akun.
+Backend **135 tes hijau**. Sisa manual opsional: NX-12 poin 3/4 (feel Critical/Overload) & NX-16 upgrade (butuh login nyata).
+**Langkah berikut (tunggu arahan user, jangan auto-mulai):** M2 — NX-21 Disputed · NX-20 Statistik · NX-22 Hero Favorit (kode ada, bisa ditambah E2E). Atau tangani INBOX (NX-IN-BATTLEHIST kecil & nyambung).
 **Kerjaan baru → INBOX dulu** kecuali user menulis `OVERRIDE`.
 <!-- FOCUS:END -->
 
@@ -55,8 +58,14 @@ Pilihan user untuk langkah berikut: (a) ranked-no-bot flag · (b) lanjut redesig
 
 ---
 
-## EPIC M1 — "Ranked 1v1 end-to-end" (MANDATORI)
+## EPIC M1 — "Ranked 1v1 end-to-end" (MANDATORI) — ✅ SELESAI 2026-11-24
 Login → lobby → ruang ladder → match ranked 1v1 → layar hasil UITK → riwayat & leaderboard konsisten.
+
+> **Regresi E2E otomatis (NX-IN-E2E):** `game/Assets/Tests/PlayMode/NexusE2E.cs` — **9 tes, 8 hijau / 1 skip**
+> (Overload ditunda, butuh balance TTK). Dijalankan via unity-mcp `run_tests` PlayMode. Membuktikan di editor:
+> Practice Result+damage(aim-assist)+stats+tiebreak, Ranked-tanpa-bot, AFK-forfeit, Ganti-hero, Lobby slider,
+> Settings (res/mode/fps/kualitas+preset/vsync/volume/showfps menerapkan) + tombol Akun, Profil shell+4tab+badge,
+> **Faksi onboarding (PILIH FAKSIMU)**. Terakhir hijau: **2026-11-24**.
 
 ### Selesai
 | ID | Tiket | Status | Bukti |
@@ -208,6 +217,8 @@ Legend sub-tugas di sini: ✅ = kode ada + **ter-compile** (CodeGen headless ide
 | NX-IN-11 | UI: bedakan "gagal memuat" vs "kosong" saat respons server error (Q45) — kerjakan bersama NX-13 | QA Q45 |
 | NX-IN-12 | Radar: cache agregat populasi + desain sumbu ketahanan (Q56, Q58) — bersama poin f | QA |
 | NX-IN-05 | **Mode Deathmatch ala LostSaga** (tafsiran dikoreksi user): waktu habis → **darah semua jadi 0**; setelah itu tiap pukulan **merontokkan gear satu per satu** (kepala, aksesoris, baju, senjata, dst). Pemain yang **gear-nya habis duluan kalah**. Mirip mekanik Break Stock kita | user 2026-11-13 |
+| NX-IN-SOCIAL | **Sistem sosial (BESAR, butuh skema DB + endpoint + UI + realtime)**: invite friend, squad, friend list, buddy, message/info, guild chat, lobby chat, avatar image. Catatan: UI shell sebagian ada (Friends/Squad/Guild di sidebar lobby = placeholder "Segera Hadir"). Butuh: tabel Friend/FriendRequest/Squad/Guild/Message, endpoint CRUD+accept, presence online, channel chat realtime (Photon chat atau WS), upload/pilih avatar. Pecah jadi beberapa tiket saat diangkat. | user 2026-11-24 |
+| NX-IN-BATTLEHIST | **Battle solo tak masuk history (bug NX-14).** Akar: `MatchService.cs` butuh 2 submit manusia utk `Finished`; battle = 1 manusia + 9 bot → report mentok `Accepted`, tak pernah `Finished` → absen dari history. Ranked (2 manusia) & practice (lokal) aman. Fix opsi: (a) backend finalisasi non-ranked/bot-filled saat 1 submit; (b) klien submit 2 slot; (c) battle diperlakukan spt practice (Result lokal + 1-sisi DB). + test backend solo-battle→Finished + tes editor. Scope kecil-sedang, nyambung M1. | user 2026-11-24 |
 
 ---
 
@@ -215,3 +226,5 @@ Legend sub-tugas di sini: ✅ = kode ada + **ter-compile** (CodeGen headless ide
 - 2026-11-13: BOARD dibuat dari audit PROGRESS + docs/31 + ROADMAP + grep kode. Fokus = NX-12 (T2).
 - 2026-11-13: **OVERRIDE oleh user** ("sembari implement di atas"): M2 dimulai sebelum tes editor M1 lolos — alasan: seluruh kode M1 selesai & menunggu tes. Dimulai NX-21.
 - 2026-11-13: NX-11 ✅. NX-12 kode selesai (lanjutan kode sesi DeepSeek + 5 bug diperbaiki + timer/tie-break/koTimeline/HUD/Riwayat), backend live, 84 tes; menunggu tes editor.
+- 2026-11-24: Suite PlayMode `Nexus.Tests.PlayMode` 7✅/0❌/1 skip (Overload ignore); `Settings_Controls_Apply` extended (res/mode/fps + akun) terverifikasi hijau. Koneksi unity-mcp sempat bentrok port 8080 dgn container `hris_nginx` → di-stop.
+- 2026-11-24: Permintaan user (sosial + battle-history) → **INBOX** (pilihan user sendiri, tanpa OVERRIDE): tiket **NX-IN-SOCIAL** & **NX-IN-BATTLEHIST**. Diagnosa battle-history: battle solo tak pernah `Finished` (butuh 2 submit manusia, bot tak submit).
