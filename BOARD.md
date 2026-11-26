@@ -17,7 +17,9 @@ Backend **135 tes hijau**. Sisa manual opsional: NX-12 poin 3/4 (feel Critical/O
 - **NX-21 Disputed** ✅: `status`/`disputeReason` + kartu "TIDAK DIHITUNG" (schema+UI lengkap sejak M1).
 - **NX-22 Hero Favorit** ✅: `/me/heroes?mode=` authoritative (D17), klien buang AggHeroes.
 Bukti: **backend 135 tes hijau** (Docker SDK8), **klien compile 0 err + E2E PlayMode 8/9 hijau** (1 Overload skip).
-Sisa M2 (UI polish, opsional): tak ada gap skema. Berikutnya bisa: balance TTK (un-ignore Overload) / INBOX / fase lain.
+**✅ Balance TTK + Overload (2026-11-26):** HitDmg 18→24, PulseShot 9→12, CritKnockdownStun 30→18 → Critical/KO achievable; tes Overload **di-un-ignore** → suite PlayMode **9/9 hijau, 0 skip**. ⚠️ Logika sim berubah → SimVersion bump `nx-sim-2026-11-26-ttk` (klien+compose); **butuh `docker compose up -d --build api` + rebuild .exe sebelum main online**. Feel butuh playtest user.
+**✅ NX-IN-BATTLEHIST (2026-11-26):** battle solo kini masuk history (`FinalizeBattleAsync`: finalisasi 1 laporan tanpa rating + registrasi-lambat 2-manusia). Backend **137 tes hijau**. Commit `89671fb`.
+**▶ FITUR SOSIAL — rencana siap** (`docs/research/social-system-plan.md`), **K-11 diputus = SignalR** (user 2026-11-26, D18). Pecah jadi SOCIAL-1 Teman → 2 Chat → 3 Squad → 4 Party → 5 Avatar → 6 Squad War (blok K-09). Mulai SOCIAL-1 (REST+presence) bila user OK. Backend sosial = tambah ke PhotonBackend.Api (EF migration + Hub SignalR).
 **Kerjaan baru → INBOX dulu** kecuali user menulis `OVERRIDE`.
 <!-- FOCUS:END -->
 
@@ -201,6 +203,7 @@ Legend sub-tugas di sini: ✅ = kode ada + **ter-compile** (CodeGen headless ide
 | D15 | ~~Batas rate limit~~ | Q61 | ✅ **15/menit per IP** (auth & guest), bisa diubah via konfigurasi (2026-11-13, live) |
 | D16 | ~~Radar NX-20: 5-sumbu backend vs 6-sumbu klien~~ | NX-20 | ✅ **5-sumbu persentil backend** (`/me/stats` radar, docs/32) — on-spec & komparatif; pemain baru <10 match lihat "radar belum siap" (by design) (user 2026-11-26) |
 | D17 | ~~NX-22 sumber: agregasi klien vs /me/heroes~~ | NX-22 | ✅ **rekonsiliasi ke `/me/heroes` authoritative** — tambah param `?mode=` (mirror /me/stats), klien `GetMyHeroesAsync(mode)`, buang AggHeroes klien (hapus duplikasi/risiko drift) (user 2026-11-26) |
+| D18 (=K-11) | ~~Stack realtime sosial (chat/presence/party)~~ | fitur sosial | ✅ **SignalR** (Hub di PhotonBackend.Api) — satu backend/JWT/Postgres, menyatu akun+faksi; tanpa vendor/identitas kedua; Redis backplane saat scale-out. Nakama dicabut utk meta inti. (user 2026-11-26, docs/36) |
 
 ---
 
@@ -224,8 +227,8 @@ Legend sub-tugas di sini: ✅ = kode ada + **ter-compile** (CodeGen headless ide
 | NX-IN-11 | UI: bedakan "gagal memuat" vs "kosong" saat respons server error (Q45) — kerjakan bersama NX-13 | QA Q45 |
 | NX-IN-12 | Radar: cache agregat populasi + desain sumbu ketahanan (Q56, Q58) — bersama poin f | QA |
 | NX-IN-05 | **Mode Deathmatch ala LostSaga** (tafsiran dikoreksi user): waktu habis → **darah semua jadi 0**; setelah itu tiap pukulan **merontokkan gear satu per satu** (kepala, aksesoris, baju, senjata, dst). Pemain yang **gear-nya habis duluan kalah**. Mirip mekanik Break Stock kita | user 2026-11-13 |
-| NX-IN-SOCIAL | **Sistem sosial (BESAR, butuh skema DB + endpoint + UI + realtime)**: invite friend, squad, friend list, buddy, message/info, guild chat, lobby chat, avatar image. Catatan: UI shell sebagian ada (Friends/Squad/Guild di sidebar lobby = placeholder "Segera Hadir"). Butuh: tabel Friend/FriendRequest/Squad/Guild/Message, endpoint CRUD+accept, presence online, channel chat realtime (Photon chat atau WS), upload/pilih avatar. Pecah jadi beberapa tiket saat diangkat. | user 2026-11-24 |
-| NX-IN-BATTLEHIST | **Battle solo tak masuk history (bug NX-14).** Akar: `MatchService.cs` butuh 2 submit manusia utk `Finished`; battle = 1 manusia + 9 bot → report mentok `Accepted`, tak pernah `Finished` → absen dari history. Ranked (2 manusia) & practice (lokal) aman. Fix opsi: (a) backend finalisasi non-ranked/bot-filled saat 1 submit; (b) klien submit 2 slot; (c) battle diperlakukan spt practice (Result lokal + 1-sisi DB). + test backend solo-battle→Finished + tes editor. Scope kecil-sedang, nyambung M1. | user 2026-11-24 |
+| NX-IN-SOCIAL | **Sistem sosial (BESAR)** — RENCANA SIAP: `docs/research/social-system-plan.md` (grounded docs/16/29/31/36). **K-11 diputus = SignalR (D18).** Pecah: **SOCIAL-1 Teman** (REST+presence) → **2 Chat** (lobby+whisper, inti realtime) → **3 Squad** (roster+squad chat) → **4 Party** → **5 Avatar** (tanpa realtime) → **6 Squad War** (blok K-09). Reuse Player/JWT/faksi + placeholder lobby. Mulai SOCIAL-1. | user 2026-11-24 / plan 2026-11-26 |
+| NX-IN-BATTLEHIST ✅ (2026-11-26, `89671fb`) | **Battle solo tak masuk history (bug NX-14).** Akar: `MatchService.cs` butuh 2 submit manusia utk `Finished`; battle = 1 manusia + 9 bot → report mentok `Accepted`, tak pernah `Finished` → absen dari history. Ranked (2 manusia) & practice (lokal) aman. Fix opsi: (a) backend finalisasi non-ranked/bot-filled saat 1 submit; (b) klien submit 2 slot; (c) battle diperlakukan spt practice (Result lokal + 1-sisi DB). + test backend solo-battle→Finished + tes editor. Scope kecil-sedang, nyambung M1. | user 2026-11-24 |
 
 ---
 
