@@ -12,7 +12,10 @@ suite `Nexus.Tests.PlayMode` (`NexusE2E.cs`) **9 tes → 8 hijau / 1 skip** (Ove
 Cakupan: Practice Result+damage+stats+tiebreak (NX-12b/NX-14), Ranked-tanpa-bot, AFK-forfeit & Ganti-hero (NX-12),
 Lobby slider+Settings fungsional (NX-13), Profil shell+badge (NX-14), **Faksi onboarding (NX-15)**, Settings res/mode/fps+Akun.
 Backend **135 tes hijau**. Sisa manual opsional: NX-12 poin 3/4 (feel Critical/Overload) & NX-16 upgrade (butuh login nyata).
-**Langkah berikut (tunggu arahan user, jangan auto-mulai):** M2 — NX-21 Disputed · NX-20 Statistik · NX-22 Hero Favorit (kode ada, bisa ditambah E2E). Atau tangani INBOX (NX-IN-BATTLEHIST kecil & nyambung).
+**▶ AKTIF: M2 — skema data (user "lanjut m2 schema" 2026-11-26).** Skema M2 sudah otoritatif di `docs/32` + backend:
+NX-21 (status/disputeReason di MatchRow + `/matches?includeDisputed`) ✅, NX-22 (HeroAggRow + `/me/heroes`) ✅.
+**Gap NX-20 ditutup:** DTO klien `StatsRow`+`RadarRes`+`GetMyStatsAsync` ditambah di `NexusBackend.cs` (persis `/me/stats`: 20+ field + radar 5-sumbu persentil). **Menunggu compile Unity.**
+KEPUTUSAN perlu user: Stats tab klien kini pakai radar **6-sumbu buatan sendiri** (off-spec); docs/32+backend = **5-sumbu persentil**. Rencana NX-20 UI: ganti ke 5-sumbu otoritatif.
 **Kerjaan baru → INBOX dulu** kecuali user menulis `OVERRIDE`.
 <!-- FOCUS:END -->
 
@@ -194,6 +197,7 @@ Legend sub-tugas di sini: ✅ = kode ada + **ter-compile** (CodeGen headless ide
 | D13 | ~~Basis badge~~ | statistik | ✅ **ranked1v1 + battle; K/D tetap ranked1v1; format lama tanpa badge** (2026-11-13, live) |
 | D14 | ~~Nama tampil~~ | impersonasi | ✅ **unik case-insensitive + nama terlarang (admin/GM/staff/…)**; guest bentrok → nama Guest lain otomatis (2026-11-13, live) |
 | D15 | ~~Batas rate limit~~ | Q61 | ✅ **15/menit per IP** (auth & guest), bisa diubah via konfigurasi (2026-11-13, live) |
+| D16 | ~~Radar NX-20: 5-sumbu backend vs 6-sumbu klien~~ | NX-20 | ✅ **5-sumbu persentil backend** (`/me/stats` radar, docs/32) — on-spec & komparatif; pemain baru <10 match lihat "radar belum siap" (by design) (user 2026-11-26) |
 
 ---
 

@@ -119,7 +119,7 @@ Nilai sumbu = **persentil** metrik pemain terhadap distribusi metrik pemain lain
 
 ## ENDPOINT
 - `GET /api/matches` → per match + array `players[]` (slot, displayName, heroId, K/D/A, ratingDelta, isWinner) + field baru Lapisan 1 + `heroes[]`.
-- `GET /api/me/stats?mode=&season=` → agregat + rekor + flawless/comeback/closeWins + radar (nilai persentil bila `radarReady`, else `radarReady=false`).
+- `GET /api/me/stats?mode=&season=` → agregat + rekor + flawless/comeback/closeWins + radar (nilai persentil bila `radarReady`, else `radarReady=false`). **DTO klien NX-20: `NexusBackend.StatsRow`+`RadarRes`+`GetMyStatsAsync(mode)`** (2026-11-26) — radar **5-sumbu backend otoritatif** (keputusan D16), Stats tab wajib pakai ini (bukan 6-sumbu klien lama).
 - `GET /api/players/{id}/stats` → sama, untuk profil pemain lain (tanpa MMR mentah).
 
 ---
