@@ -21,7 +21,9 @@ Bukti: **backend 135 tes hijau** (Docker SDK8), **klien compile 0 err + E2E Play
 **✅ NX-IN-BATTLEHIST (2026-11-26):** battle solo kini masuk history (`FinalizeBattleAsync`: finalisasi 1 laporan tanpa rating + registrasi-lambat 2-manusia). Backend **137 tes hijau**. Commit `89671fb`.
 **✅ REDEPLOY (2026-11-26):** `docker compose up -d --build api` → battle-history + SimVersion `nx-sim-2026-11-26-ttk` **live** (/health 200). Otorisasi tetap: tiap backend berubah, redeploy tanpa tanya (memory nexus-backend-deploy).
 **▶ FITUR SOSIAL (K-11=SignalR, D18; plan `docs/research/social-system-plan.md`).** Fase: SOCIAL-1 Teman → 2 Chat → 3 Squad → 4 Party → 5 Avatar → 6 Squad War (K-09).
-**✅ SOCIAL-1 Teman SELESAI (2026-11-26):** backend (entity + 7 endpoint + 2 tes, **139 hijau**) + migration `AddSocialFriends` + redeploy + klien (API + UI FriendPanel: daftar + undangan terima/tolak + modal tambah by-username + refresh 15dtk) — compile 0 err, E2E lobby hijau. Commit `242b8ef`/`6ca2cd9`/`8004405`. **Presence live = SOCIAL-2** (SignalR). **▶ Berikutnya: SOCIAL-2 Chat** (lobby + whisper via SignalR Hub).
+**✅ SOCIAL-1 Teman SELESAI (2026-11-26):** backend+migration+deploy+klien UI FriendPanel. Commit `242b8ef`/`6ca2cd9`/`8004405`.
+**✅ SOCIAL-2a Chat lobby (REST) SELESAI (2026-11-26):** backend (ChatMessage + `/chat/send|lobby|dm` + rate-limit per-pemain + tes, **140 hijau**) + migration `AddChatMessages` + redeploy + klien (lobby chat kirim+poll 2,5dtk, gantikan echo lokal) — compile 0 err, E2E hijau. Commit `b221e5c`/`75b32e7`/`018a68c`. Whisper endpoint siap (UI DM menyusul).
+**▶ SOCIAL-2b (berikut): SignalR Hub** — realtime push (chat tanpa polling) + **presence online** (untuk panel Teman). Perlu: Hub backend + setup SignalR .NET client di Unity (impor DLL Plugins) + tes live bersama user.
 **Kerjaan baru → INBOX dulu** kecuali user menulis `OVERRIDE`.
 <!-- FOCUS:END -->
 
