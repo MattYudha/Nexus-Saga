@@ -12,10 +12,12 @@ suite `Nexus.Tests.PlayMode` (`NexusE2E.cs`) **9 tes → 8 hijau / 1 skip** (Ove
 Cakupan: Practice Result+damage+stats+tiebreak (NX-12b/NX-14), Ranked-tanpa-bot, AFK-forfeit & Ganti-hero (NX-12),
 Lobby slider+Settings fungsional (NX-13), Profil shell+badge (NX-14), **Faksi onboarding (NX-15)**, Settings res/mode/fps+Akun.
 Backend **135 tes hijau**. Sisa manual opsional: NX-12 poin 3/4 (feel Critical/Overload) & NX-16 upgrade (butuh login nyata).
-**▶ AKTIF: M2 — skema data (user "lanjut m2 schema" 2026-11-26).** Skema M2 sudah otoritatif di `docs/32` + backend:
-NX-21 (status/disputeReason di MatchRow + `/matches?includeDisputed`) ✅, NX-22 (HeroAggRow + `/me/heroes`) ✅.
-**Gap NX-20 ditutup:** DTO klien `StatsRow`+`RadarRes`+`GetMyStatsAsync` ditambah di `NexusBackend.cs` (persis `/me/stats`: 20+ field + radar 5-sumbu persentil). **Menunggu compile Unity.**
-KEPUTUSAN perlu user: Stats tab klien kini pakai radar **6-sumbu buatan sendiri** (off-spec); docs/32+backend = **5-sumbu persentil**. Rencana NX-20 UI: ganti ke 5-sumbu otoritatif.
+**✅ M2 SKEMA TUNTAS (2026-11-26).** Ketiga tiket pakai sumber authoritative backend (bukan hitung-ulang klien):
+- **NX-20 Statistik** ✅: Stats tab bind `/me/stats` + radar **5-sumbu persentil** (D16) + grid MEKANIK KHAS.
+- **NX-21 Disputed** ✅: `status`/`disputeReason` + kartu "TIDAK DIHITUNG" (schema+UI lengkap sejak M1).
+- **NX-22 Hero Favorit** ✅: `/me/heroes?mode=` authoritative (D17), klien buang AggHeroes.
+Bukti: **backend 135 tes hijau** (Docker SDK8), **klien compile 0 err + E2E PlayMode 8/9 hijau** (1 Overload skip).
+Sisa M2 (UI polish, opsional): tak ada gap skema. Berikutnya bisa: balance TTK (un-ignore Overload) / INBOX / fase lain.
 **Kerjaan baru → INBOX dulu** kecuali user menulis `OVERRIDE`.
 <!-- FOCUS:END -->
 
@@ -158,9 +160,9 @@ Legend sub-tugas di sini: ✅ = kode ada + **ter-compile** (CodeGen headless ide
 ## EPIC M2 — Setelah milestone (ANTRE — jangan mulai sebelum M1 ✅)
 | ID | Tiket | Status | Catatan |
 |---|---|---|---|
-| NX-20 | Poin f — UI Tab Statistik baru (ring Flawless, grid mekanik, radar) | ❌ | backend radar sudah ada (`StatsEndpoints.cs`) |
+| NX-20 | Poin f — UI Tab Statistik baru (ring, grid mekanik, radar) | ✅ (2026-11-26) | Stats tab bind `/me/stats` authoritative + radar **5-sumbu persentil** (D16) + grid MEKANIK KHAS; compile 0 err, E2E Profile hijau |
 | NX-21 | Poin g — kartu Disputed "TIDAK DIHITUNG" di UI | ⏳ kode selesai, menunggu tes editor | `DisputeReason` (mismatch/sanity/invariant) + `/api/matches?includeDisputed=true` → kartu abu + alasan di Riwayat & layar hasil; statistik/papan tak berubah |
-| NX-22 | 1.4 Tab Hero Favorit (agregasi per hero) | ⏳ kode selesai, menunggu tes editor | `GET /api/me/heroes` (per hero dominan; ranked1v1+battle; K/D hanya ranked1v1; menit main) + grid kartu hero + hero teratas di tab Profil; 126 tes |
+| NX-22 | 1.4 Tab Hero Favorit (agregasi per hero) | ✅ skema authoritative (2026-11-26) | `GET /api/me/heroes?mode=` (per hero dominan; ranked1v1+battle; K/D hanya ranked1v1; menit main) + klien `GetMyHeroesAsync(mode)` (D17, buang AggHeroes) + grid kartu hero + hero teratas tab Profil. Backend test mode-filter + E2E klien hijau |
 | NX-23 | Poin h — Fase 2: presence, chat ALL/PARTY/SQUAD/ROOM, teman | 🚫 | **K-11** stack realtime |
 | NX-24 | Fase 3 — Party | ❌ | docs/29 |
 | NX-25 | Fase 4 — Squad | 🚫 | **K-09** format Squad War |
@@ -198,6 +200,7 @@ Legend sub-tugas di sini: ✅ = kode ada + **ter-compile** (CodeGen headless ide
 | D14 | ~~Nama tampil~~ | impersonasi | ✅ **unik case-insensitive + nama terlarang (admin/GM/staff/…)**; guest bentrok → nama Guest lain otomatis (2026-11-13, live) |
 | D15 | ~~Batas rate limit~~ | Q61 | ✅ **15/menit per IP** (auth & guest), bisa diubah via konfigurasi (2026-11-13, live) |
 | D16 | ~~Radar NX-20: 5-sumbu backend vs 6-sumbu klien~~ | NX-20 | ✅ **5-sumbu persentil backend** (`/me/stats` radar, docs/32) — on-spec & komparatif; pemain baru <10 match lihat "radar belum siap" (by design) (user 2026-11-26) |
+| D17 | ~~NX-22 sumber: agregasi klien vs /me/heroes~~ | NX-22 | ✅ **rekonsiliasi ke `/me/heroes` authoritative** — tambah param `?mode=` (mirror /me/stats), klien `GetMyHeroesAsync(mode)`, buang AggHeroes klien (hapus duplikasi/risiko drift) (user 2026-11-26) |
 
 ---
 
