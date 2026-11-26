@@ -19,7 +19,9 @@ Backend **135 tes hijau**. Sisa manual opsional: NX-12 poin 3/4 (feel Critical/O
 Bukti: **backend 135 tes hijau** (Docker SDK8), **klien compile 0 err + E2E PlayMode 8/9 hijau** (1 Overload skip).
 **✅ Balance TTK + Overload (2026-11-26):** HitDmg 18→24, PulseShot 9→12, CritKnockdownStun 30→18 → Critical/KO achievable; tes Overload **di-un-ignore** → suite PlayMode **9/9 hijau, 0 skip**. ⚠️ Logika sim berubah → SimVersion bump `nx-sim-2026-11-26-ttk` (klien+compose); **butuh `docker compose up -d --build api` + rebuild .exe sebelum main online**. Feel butuh playtest user.
 **✅ NX-IN-BATTLEHIST (2026-11-26):** battle solo kini masuk history (`FinalizeBattleAsync`: finalisasi 1 laporan tanpa rating + registrasi-lambat 2-manusia). Backend **137 tes hijau**. Commit `89671fb`.
-**▶ FITUR SOSIAL — rencana siap** (`docs/research/social-system-plan.md`), **K-11 diputus = SignalR** (user 2026-11-26, D18). Pecah jadi SOCIAL-1 Teman → 2 Chat → 3 Squad → 4 Party → 5 Avatar → 6 Squad War (blok K-09). Mulai SOCIAL-1 (REST+presence) bila user OK. Backend sosial = tambah ke PhotonBackend.Api (EF migration + Hub SignalR).
+**✅ REDEPLOY (2026-11-26):** `docker compose up -d --build api` → battle-history + SimVersion `nx-sim-2026-11-26-ttk` **live** (/health 200). Otorisasi tetap: tiap backend berubah, redeploy tanpa tanya (memory nexus-backend-deploy).
+**▶ FITUR SOSIAL (K-11=SignalR, D18; plan `docs/research/social-system-plan.md`).** Fase: SOCIAL-1 Teman → 2 Chat → 3 Squad → 4 Party → 5 Avatar → 6 Squad War (K-09).
+**✅ SOCIAL-1 Teman SELESAI (2026-11-26):** backend (entity + 7 endpoint + 2 tes, **139 hijau**) + migration `AddSocialFriends` + redeploy + klien (API + UI FriendPanel: daftar + undangan terima/tolak + modal tambah by-username + refresh 15dtk) — compile 0 err, E2E lobby hijau. Commit `242b8ef`/`6ca2cd9`/`8004405`. **Presence live = SOCIAL-2** (SignalR). **▶ Berikutnya: SOCIAL-2 Chat** (lobby + whisper via SignalR Hub).
 **Kerjaan baru → INBOX dulu** kecuali user menulis `OVERRIDE`.
 <!-- FOCUS:END -->
 
