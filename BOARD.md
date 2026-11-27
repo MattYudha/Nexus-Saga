@@ -23,7 +23,9 @@ Bukti: **backend 135 tes hijau** (Docker SDK8), **klien compile 0 err + E2E Play
 **▶ FITUR SOSIAL (K-11=SignalR, D18; plan `docs/research/social-system-plan.md`).** Fase: SOCIAL-1 Teman → 2 Chat → 3 Squad → 4 Party → 5 Avatar → 6 Squad War (K-09).
 **✅ SOCIAL-1 Teman SELESAI (2026-11-26):** backend+migration+deploy+klien UI FriendPanel. Commit `242b8ef`/`6ca2cd9`/`8004405`.
 **✅ SOCIAL-2a Chat lobby (REST) SELESAI (2026-11-26):** backend (ChatMessage + `/chat/send|lobby|dm` + rate-limit per-pemain + tes, **140 hijau**) + migration `AddChatMessages` + redeploy + klien (lobby chat kirim+poll 2,5dtk, gantikan echo lokal) — compile 0 err, E2E hijau. Commit `b221e5c`/`75b32e7`/`018a68c`. Whisper endpoint siap (UI DM menyusul).
-**▶ SOCIAL-2b (berikut): SignalR Hub** — realtime push (chat tanpa polling) + **presence online** (untuk panel Teman). Perlu: Hub backend + setup SignalR .NET client di Unity (impor DLL Plugins) + tes live bersama user.
+**✅ SOCIAL presence + invite main-bareng — BACKEND (2026-11-27):** bikin teman berguna. `Player.LastSeenAt` + `POST /me/ping` + `online` di `/me/friends`; `PlayInvite` + `POST /party/invite` {toId,mode,roomCode} + `/me/invites` + accept(→roomCode)/decline. Blokir menolak. Backend **142 hijau** + migration `AddPresenceAndPlayInvite` + redeploy. Commit `eefaccd`/`6da7917`.
+**⏳ KLIEN pending Unity dibuka** (teman jadi berguna): ping presence tiap ~30dtk, dot online di daftar teman, tombol **Chat(DM)** + **Invite** per baris teman, notif undangan masuk (accept→join room Photon), view DM (whisper backend siap).
+**▶ SOCIAL-2b (nanti): SignalR Hub** — realtime push (chat/presence tanpa polling). Perlu setup SignalR .NET client Unity (DLL Plugins) + tes live.
 **Kerjaan baru → INBOX dulu** kecuali user menulis `OVERRIDE`.
 <!-- FOCUS:END -->
 
