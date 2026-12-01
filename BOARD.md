@@ -30,7 +30,8 @@ Bukti: **backend 135 tes hijau** (Docker SDK8), **klien compile 0 err + E2E Play
 **✅ SOCIAL-5 Avatar (2026-11-27):** Player.AvatarKey + `/avatars` + `PUT /me/avatar` (set kurasi 8) + avatarKey di /me/teman/squad; klien picker (gear FriendPanel) + my-avatar header + avatar di baris teman (warna + border online). Backend **144 hijau** + migration `AddAvatarKey` + redeploy. Commit `7191805`/`edc8e7b`/`02ad26e`.
 **✅ SOCIAL-2b SignalR — BACKEND (2026-11-27):** Hub `/hub` [Authorize] (JWT via ?access_token=), grup lobby/user/squad, event `chat`, push dari `/chat/send` via IHubContext. Backend **144 hijau** + redeploy. Commit `e5262de`. ⏳ **Client Unity butuh impor DLL + playtest** → panduan `docs/research/signalr-unity-setup.md`. REST-polling tetap jalan (fallback).
 **↩ SOCIAL-4 Party: DITUNDA (sadar-keputusan 2026-11-27)** — room match cuma 2-pemain (3v3/5v5 = NX-27/30 belum ada), play-invite+squad sudah cover duo/grup. Party formal = kode mati sekarang. Angkat saat match multi-pemain ada.
-**▶ Sisa sosial (opsional):** SOCIAL-2b client (DLL+playtest) · SOCIAL-4 Party (tunggu NX-27/30) · SOCIAL-6 Squad War (K-09). **Inti sosial (teman/presence/invite/chat lobby+DM+squad/squad/avatar) SUDAH jalan & live.**
+**✅ POLISH UI sosial (2026-12-01):** avatar di roster squad; tab FriendPanel TEMAN/SQUAD (→OpenSquad); avatar tersimpan tampil saat login (my-avatar dari /me); online-count = "Online X/N" nyata. E2E 9/9 hijau. Commit `fff329f`/`19818a7`/`33541cd`. **Regresi full E2E setelah semua sosial: 9/9 hijau.**
+**▶ Sisa sosial (opsional, butuh user):** SOCIAL-2b client realtime (impor DLL + playtest) · playtest 2-klien (rebuild .exe) · SOCIAL-4 Party (tunggu match multi-pemain NX-27/30) · SOCIAL-6 Squad War (K-09). **Inti sosial SUDAH jalan, live, teruji & terpoles.**
 **Kerjaan baru → INBOX dulu** kecuali user menulis `OVERRIDE`.
 <!-- FOCUS:END -->
 
