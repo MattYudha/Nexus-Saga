@@ -46,9 +46,9 @@ RoomMember { id, roomId, playerId (UNIK: 1 pemain = 1 room), ready (bool), joine
 - **Tes live multi-klien**: alur ini tak bisa diverifikasi offline.
 
 ## RENCANA BERTAHAP
-- **R-1 (verifiable, bisa sekarang):** backend Room state + endpoint (buat/join/ready/leave/start/cancel + online-invite) + tes. **Belum sentuh Photon**: start hanya set status+roomCode (klien yang join).
-- **R-2 (klien):** wire party-screen ke state room (slot nyata, SIAP, FIND MATCH, BATAL-semua, KELUAR) via polling.
-- **R-3 (Photon):** sesi Quantum 5-manusia + pembagian tim (= NX-27). Butuh perubahan sim + tes live.
-- **R-4:** realtime SignalR (ganti polling) — butuh DLL client.
+- **R-1 ✅ SELESAI (2026-12-01):** backend Room state + endpoint (buat/join/ready/leave/start/cancel + online-invite) + tes. Start hanya set status+roomCode (belum sentuh Photon). `RoomEndpoints.cs`; migration `AddRooms` (applied); backend **145 hijau**; `/me/invites` +roomCode. Commit `74c6724`.
+- **R-2 ✅ SELESAI (2026-12-01):** klien wire team-layout ke state room (slot nyata/avatar/online/SIAP, FIND MATCH leader, BATAL-semua, KELUAR, panel UNDANG teman online) via polling `/me/room` 2dtk. Undangan mode="room" → JoinRoom + buka Ruang Tim. `NexusLobbyController.Room.cs`; compile 0 err; E2E **9/9 hijau**. Commit `a4fbe3e`.
+- **R-3 (Photon, butuh user):** sesi Quantum N-manusia + pembagian tim (= NX-27). Butuh perubahan sim + tes live. FIND MATCH kini hanya set status+roomCode; di sinilah semua member `UiJoinRoom(roomCode)`.
+- **R-4:** realtime SignalR Room (ganti polling) — butuh DLL client.
 
 Terkait: `docs/research/social-system-plan.md`, `docs/29-party-lobby-plan.md`, `docs/16`, `NexusPartyConfig.cs`, `NexusGame` matchmaking.
