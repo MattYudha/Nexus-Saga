@@ -17,6 +17,12 @@
 - REST GET tetap ada (riwayat chat & `/me/room` sbg fallback/initial-load).
 
 ## Langkah klien Unity
+> **STATUS 2026-12-07 (T-08/T-10): SUDAH DIIMPLEMENTASI untuk Room.** DLL terpasang via **NuGetForUnity (OpenUPM)**
+> → `Microsoft.AspNetCore.SignalR.Client 8.0.34` (restore-on-load dari `Assets/packages.config`; `Assets/Packages`
+> di-gitignore). `NexusBackend.StartRealtimeAsync()` connect ke `/hub`, event **`room`** → `OnRoomPush` (lihat
+> `NexusLobbyController.Room`), polling turun jadi fallback 15s. `link.xml` cegah strip IL2CPP. **Chat realtime**
+> (`On("chat")`) tinggal wire handler — infra hub klien sudah siap. Langkah di bawah = referensi/riwayat.
+
 ### 1. Impor DLL SignalR .NET client
 Pilih salah satu:
 - **NuGetForUnity** (disarankan): pasang package `NuGetForUnity`, lalu install `Microsoft.AspNetCore.SignalR.Client`
