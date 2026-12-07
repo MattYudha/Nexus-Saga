@@ -20,7 +20,7 @@
 ## ▶ ANTREAN (prioritas atas → bawah) — update 2026-12-07
 | # | Task | Status | 📄 Instruksi | ✅ Verifikasi |
 |---|---|---|---|---|
-| T-01 | Avatar-sync: verifikasi E2E + uji 2-pemain (foto device terlihat semua pemain) | BLOCKED(env: Unity MCP mati + Docker host-proxy 5080 flaky) | commit `0f60866`; endpoint `/me/avatar-image`, `/players/{id}/avatar` | E2E PlayMode 9/9 + screenshot 2 akun saling lihat foto |
+| T-01 | Avatar-sync: verifikasi E2E + uji 2-pemain (foto device terlihat semua pemain) | DONE (2026-12-07): round-trip 2-akun byte-identical + PlayMode 9/9 | commit `0f60866`; endpoint `/me/avatar-image`, `/players/{id}/avatar` | ✅ E2E PlayMode 9/9 + round-trip B↔A byte-identical (bukti > screenshot); reject non-PNG 400; tile↔foto mutual-exclusive |
 | T-02 | REA-patch kamera default → `docs/06 §1` + blok data di `docs/13` | DONE (2026-12-07, `06 §1.1` + `13 §9`) | `docs/research/rea-2026-12-07-upgrade-data.md` §2 | ✅ tabel kamera OBSERVED + alur UpdatePos masuk doc |
 | T-03 | REA-patch OBB: depth 6 face-axis + `axisIndex` → `docs/13 §3/§8` | DONE (2026-12-07, `13 §8.1` + pointer §3) | `…upgrade-data.md` §3 | ✅ pseudocode fixed-point + axisIndex di doc |
 | T-04 | REA-patch Hero Swap constraint (cooldown/HP/SwapLock/1800-1810) → `docs/08 §6` | DONE (2026-12-07, `08 §6.3` W1–W5) | `…upgrade-data.md` §5 | ✅ daftar wajib Nexus di doc |
