@@ -41,7 +41,7 @@ harus diputus eksplisit dulu dan dicatat di docs/90.
 | Hero swap: cooldown, transisi, state terbawa | 🟡 | docs/08 §6 + `ikemen-extract/05` (TagIn, SCF_standby) | Ikemen punya **TagIn**, tidak punya cooldown/HP-share |
 | Gear drop + pungut ulang | ✅ | docs/08 §7 (FINAL), `NxCombat.GearMask` | — |
 | Animasi terikat ke data (bukan Animator bebas) | ⬜ | `ikemen-extract/01` (anim frame = tick), docs/13 §5 | Aturan: durasi frame dalam tick, bukan detik |
-| Kamera free-roam 3D, lock-on | 🟡 | docs/06 + `ikemen-extract/06` (CameraView) | Ikemen: Fighting/Follow/Free View |
+| Kamera free-roam 3D, lock-on | 🟡 | docs/06 + `ikemen-extract/06` (CameraView) + `rea-2026-12-07-temuan` §2 — default spring LostSaga OBSERVED (rest 400, min 100, max 1000, K/D 2.5/0.25 & 5/0.25, pitch ±70°, sens 0.1/0.07) | Angka siap dipakai → tinggal masuk docs/06 |
 | Kontrol keyboard, gamepad, touch | ⬜ | `ikemen-extract/01` (model command), Quantum `input{}` | Quantum input = struct per tick; sentuh = mapper, bukan logika baru |
 
 ### A2. Rasa pukulan ("juice") — semua ⬜
@@ -74,7 +74,7 @@ harus diputus eksplisit dulu dan dicatat di docs/90.
 |---|---|---|
 | Slot avatar (rambut/wajah/atas/bawah/sepatu/aksesori/pet/aura) | 🟡 | docs/15, research/ayodance-avatar-wardrobe.md |
 | Ganti kostum: skinned mesh swap, mesh combining, tint | ⬜ | riset wardrobe (statis) |
-| Fisika rambut & kain | ⬜ | belum ada |
+| Fisika rambut & kain | 🟡 | `rea-2026-12-07-temuan` §1 — LostSaga `io3dengine`: substep tetap 1/60 s, rantai dari bone, partikel sphere (Bullet); angka PROPOSED, client-only |
 | 2 base body rangka identik | 🟡 | docs/10 |
 | Fitting room + preview shop | ⬜ | — |
 | Room publik/privat, emote, Photo Booth | 🟡 | docs/12 |
@@ -118,3 +118,10 @@ aturan gacha (tampilkan peluang, tanpa P2W) · ToS/privacy + cek merek "Nexus Sa
 Lihat `docs/research/ikemen-extract/` — 6 dokumen + 1 file tuning JSON:
 input buffer & cancel · juice (hitstop/shake/KO slow/superpause) · guard-dizzy-counter-juggle ·
 replay/spectator/anti-desync · hero swap (TagIn/standby) · kamera.
+
+Sesi REA 2026-12-07 (`rea-2026-12-07-temuan.md`) menambah:
+- **Rope/jiggle** (A2/B1): substep 1/60 s + rantai bone + sphere — parameter OBSERVED, angka tuning PROPOSED.
+- **Kamera** (A): default spring LostSaga OBSERVED (tabel lengkap di temuan §2).
+- **OBB–OBB** (A): SAT 15-sumbu; kedalaman = min overlap 6 face-axis; edge-axis boolean-only; tanpa epsilon (temuan §3).
+- **VFX deklaratif** (C/A): tabel partikel teks AyoDance `AvTblPtLst.dat` (44 kelas, rentang parameter) sebagai contoh skema FX data-driven (temuan §5.2).
+- **Verifikasi artefak** (C/ops): `Patcher.exe` .NET 4.7.2 & `PhotonBackend.Api.dll` .NET 8 — metadata lengkap, cocok dengan source.

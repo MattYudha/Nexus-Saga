@@ -44,6 +44,7 @@ Sumber kunci:
 | Hit reaction lanjutan (wall hit, bounce) | `IK` down.bounce + `GD` | kurva bounce, damage | `combat-tuning.json` | riset 🟡 |
 | Priority/trade & throw tech | `IK` char.go:10706-10790 | mekanisme trade | `03 §4` | riset 🟡 |
 | Readability/juice | `IK` EnvShake/hitspark | parameter, bukan seni | `02` | riset ✅ |
+| Kedalaman penetrasi OBB & pushback | LostSaga `io3dengine.dll` (REA) | SAT 15-sumbu; kedalaman = min overlap 6 face-axis; edge-axis boolean-only; tanpa epsilon | `rea-2026-12-07-temuan` §3 | riset 🟡 — angka ada, masuk docs/13 |
 
 ## 2. Battle & alur match — `M`
 | Kebutuhan | Sumber | Yang diambil | Status |
@@ -76,6 +77,7 @@ benar-benar membutuhkannya — risiko scope.
 | Blending & additive layer | Unity docs, `GD` | aturan layer, bobot | riset ⬜ |
 | Root motion dilarang → in-place + data | docs/10 | aturan | riset ✅ |
 | Animasi mocap legal | Mixamo, Rokoko, Move.ai | sumber aset | riset 🟡 (docs/21) — `A` |
+| Physics rope/cloth (jiggle rambut/jaket) | LostSaga `io3dengine.dll` (REA) | substep tetap 1/60 s, rantai dari bone, partikel sphere (Bullet), gravitasi dari param | `rea-2026-12-07-temuan` §1 | riset 🟡 — pola OBSERVED, angka tuning PROPOSED; client-only |
 | Kompresi animasi | `GD` ACL (MIT) | teknik | riset ⬜ — `A` |
 
 ## 5. Map / stage — `A`
@@ -83,6 +85,7 @@ benar-benar membutuhkannya — risiko scope.
 |---|---|---|---|
 | Layout arena (batas, tinggi, hazard) | `GD` map design talks, `IK` stage | prinsip layout | riset ⬜ |
 | Batas kamera bergantung zoom | `IK` camera.Reset | rumus | riset ✅ (`06`) |
+| Default kamera quarter-view (spring + limit) | LostSaga `io3dengine.dll` (REA) | K/D 2.5/0.25 (dist) & 5.0/0.25 (rot), rest 400, min 100, max 1000, height 1000, pitch ±70°, sens 0.1/0.07, snap 1.0 | `rea-2026-12-07-temuan` §2 | riset 🟡 — angka OBSERVED siap, tinggal masuk docs/06 |
 | Modul map (kit-bash) | Kenney/Quaternius/Synty | aset berlisensi | riset ⬜ |
 | Lighting/HDR | Poly Haven (CC0) | HDRI | riset ⬜ |
 | Rotasi map/hazard | — | desain sendiri | riset ⬜ |
@@ -100,6 +103,7 @@ benar-benar membutuhkannya — risiko scope.
 |---|---|---|---|
 | Hit spark & guard spark | `IK` | parameter & posisi kontak | riset ✅ (`02 §4`) |
 | Pooling & VFX event-driven (di luar sim) | Quantum docs | pola | riset ✅ (`02 §1`) |
+| Skema FX deklaratif (tabel partikel berentang) | AyoDance `AvTblPtLst.dat` (teks, statis) | 44 kelas; field NumPtc/Blbd/StrT/ImgN + rentang vcPos/vcVel/vcAcl/vcRot/vcScl/vcClr… | `rea-2026-12-07-temuan` §5.2 | riset 🟡 — contoh skema data-driven siap jadi acuan |
 | Telegraph (awalan skill terbaca) | `GD` readability | prinsip | riset ⬜ |
 | Runtime VFX: VFX Graph/Particle System bawaan **vs** Effekseer | Unity docs, `EFF` | perbandingan | riset ⬜ — **Effekseer = plugin baru → keputusan user** |
 | Trail/impact berlisensi | Unity Asset Store | aset | riset ⬜ |
