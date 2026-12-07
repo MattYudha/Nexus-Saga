@@ -27,7 +27,7 @@
 | T-05 | REA-patch VFX deklaratif (template+rentang+pool) → `docs/19`/`21` | DONE (2026-12-07, `21 §5.1`) | `…upgrade-data.md` §6 | ✅ skema VFX + aturan pool di doc |
 | T-06 | REA-patch jiggle client-only (substep 1/60, bone, sphere) → `docs/06 §2`/`21` | DONE (2026-12-07, `06 §2.1`) | `…upgrade-data.md` §4 | ✅ skema jiggle di doc |
 | T-07 | REA-patch checklist fitur sosial/ekonomi (list.gul) → `docs/02`/roadmap | DONE (2026-12-07, `02` + ROADMAP §2) | `…upgrade-data.md` §7 | ✅ checklist masuk roadmap |
-| T-08 | SOCIAL-4 R-4: realtime SignalR Room (ganti polling /me/room) | TODO | `docs/research/signalr-unity-setup.md` + `signalr-backend` | push realtime < polling |
+| T-08 | SOCIAL-4 R-4: realtime SignalR Room (ganti polling /me/room) | WIP — **backend DONE+verified** (event `room` push, 7/7 SignalR client), **klien menunggu impor DLL SignalR** | `docs/research/signalr-unity-setup.md` + `signalr-backend` | ✅ push realtime (server) 7/7; ⬜ klien konsumsi (butuh DLL) |
 | T-09 | SOCIAL-4 R-3: Photon sesi N-manusia + pembagian tim (= NX-27) | BLOCKED(butuh playtest Photon multi-klien) | `docs/research/room-party-schema.md` | match 2+ klien manusia live |
 | T-10 | SOCIAL-2b: impor DLL SignalR di klien Unity | BLOCKED(butuh DLL + playtest) | `docs/research/signalr-unity-setup.md` | event `chat` realtime jalan |
 <!-- QUEUE:END -->

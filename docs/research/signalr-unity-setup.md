@@ -7,9 +7,14 @@
 ## Backend (sudah jadi)
 - Endpoint Hub: **`/hub`** (di `PhotonBackend.Api`, `NexusHub.cs`). Auth JWT via **query** `?access_token=<token>`
   (WebSocket tak bisa header Authorization).
-- Grup: `lobby` (semua), `user:<playerId>` (whisper/undangan), `squad:<squadId>` (chat squad).
-- Event ke klien: **`chat`** (payload = ChatMessage: id, channel, senderId, senderName, scopeId, body, sentAt).
-- Server mem-push otomatis saat `POST /chat/send` (lihat `ChatEndpoints`). REST GET tetap ada utk riwayat.
+- Grup: `lobby` (semua), `user:<playerId>` (whisper/undangan/room), `squad:<squadId>` (chat squad).
+- Event ke klien:
+  - **`chat`** (payload = ChatMessage: id, channel, senderId, senderName, scopeId, body, sentAt). Push saat `POST /chat/send`.
+  - **`room`** (T-08, 2026-12-07) — payload `{ room: <obj|null> }`, **shape identik `GET /me/room`** (roomId, mode,
+    capacity, status, roomCode, leaderId, **isLeader per-penerima**, members[]). Di-push ke grup `user:<id>` **tiap
+    anggota** pada setiap mutasi room (Create/Join/Ready/Leave/Kick/Start/Cancel di `RoomEndpoints`). Anggota yang
+    **keluar/di-kick/room ditutup** → `{ room: null }`. **Terverifikasi** 7/7 dgn SignalR client nyata (2 akun).
+- REST GET tetap ada (riwayat chat & `/me/room` sbg fallback/initial-load).
 
 ## Langkah klien Unity
 ### 1. Impor DLL SignalR .NET client
@@ -41,6 +46,19 @@ await hub.StartAsync();
 - `whisper` → `AppendDm` bila overlay DM dgn lawan itu terbuka.
 - `squad` → `AppendSquadChat`.
 Lalu **kurangi/padamkan polling** (ChatTick/DmTick/SquadTick) jadi fallback saja (mis. interval besar) karena push sudah realtime.
+
+#### Event `room` (T-08) — ganti polling `/me/room`
+```csharp
+// payload shape == GET /me/room ({ room: {...}|null }). Parse ulang pakai MyRoomWrap yg sudah ada.
+hub.On<string>("room", raw => mainThread.Enqueue(() => {
+    var room = JsonUtility.FromJson<NexusBackend.MyRoomWrap>(raw)?.room;      // null-safe spt GetMyRoomAsync
+    if (room != null && string.IsNullOrEmpty(room.roomId)) room = null;        // guard JsonUtility {"room":null}
+    _lobby.OnRoomPush(room);   // set _room + RenderRoom (atau EndRoom bila null)
+}));
+```
+> SignalR biasanya mengirim objek; bila klien menerima sbg tipe-kuat, daftarkan `On<RoomPushWrap>` alih-alih `On<string>`.
+> Di `NexusLobbyController.Room`: tambah `OnRoomPush(room)` = set `_room`, bila null → `EndRoom`, selain itu `RenderRoom`.
+> Lalu **turunkan `PollRoom`** jadi fallback (mis. tiap 15–20 s, bukan ~2 s) karena push sudah realtime.
 
 ### 4. Presence & undangan (opsional lanjutan)
 Backend bisa ditambah push `presence`/`invite` ke grup `user:<id>` (belum di-wire; sekarang presence pakai `/me/ping`).
