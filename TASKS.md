@@ -20,7 +20,7 @@
 ## ▶ ANTREAN (prioritas atas → bawah) — update 2026-12-07
 | # | Task | Status | 📄 Instruksi | ✅ Verifikasi |
 |---|---|---|---|---|
-| T-01 | Avatar-sync: verifikasi E2E + uji 2-pemain (foto device terlihat semua pemain) | TODO | commit `0f60866`; endpoint `/me/avatar-image`, `/players/{id}/avatar` | E2E PlayMode 9/9 + screenshot 2 akun saling lihat foto |
+| T-01 | Avatar-sync: verifikasi E2E + uji 2-pemain (foto device terlihat semua pemain) | BLOCKED(env: Unity MCP mati + Docker host-proxy 5080 flaky) | commit `0f60866`; endpoint `/me/avatar-image`, `/players/{id}/avatar` | E2E PlayMode 9/9 + screenshot 2 akun saling lihat foto |
 | T-02 | REA-patch kamera default → `docs/06 §1` + blok data di `docs/13` | TODO | `docs/research/rea-2026-12-07-upgrade-data.md` §2 | tabel kamera OBSERVED + alur UpdatePos masuk doc |
 | T-03 | REA-patch OBB: depth 6 face-axis + `axisIndex` → `docs/13 §3/§8` | TODO | `…upgrade-data.md` §3 | pseudocode fixed-point + axisIndex di doc |
 | T-04 | REA-patch Hero Swap constraint (cooldown/HP/SwapLock/1800-1810) → `docs/08 §6` | TODO | `…upgrade-data.md` §5 | daftar wajib Nexus di doc |
@@ -38,9 +38,16 @@
 
 ### T-01 — Avatar-sync verifikasi
 Fitur sudah dikode + backend live (commit `0f60866`): `Player.AvatarImage`+`AvatarVer`, `PUT /me/avatar-image`,
-`GET /players/{id}/avatar`, klien `ApplyPlayerAvatar`/`GetPlayerAvatarAsync`. Sisa: jalankan E2E PlayMode (Unity MCP),
-lalu uji 2 akun (A unggah foto → B lihat foto A di friend row / slot / popup undangan). Jika gagal load, cek
-`GetPlayerAvatarAsync` + header `image/png`.
+`GET /players/{id}/avatar`, klien `ApplyPlayerAvatar`/`GetPlayerAvatarAsync`.
+**Terkonfirmasi 2026-12-07:** migrasi `AddAvatarImage` teterapkan (kolom `AvatarImage`/`AvatarVer` ada di query log
+container) + app start & listen; build backend hijau. Jadi skema+endpoint ADA di server.
+**BLOCKED verifikasi penuh (env, bukan kode):**
+- Unity MCP server mati → E2E PlayMode 9/9 + uji visual belum bisa. **Unblock:** klik Start Server di Unity.
+- Docker Desktop host-proxy `127.0.0.1:5080` flaky → round-trip HTTP dari Windows putus (container "healthy"
+  internal). **Unblock:** restart Docker Desktop, lalu `docker compose up -d` di `photon-backend`.
+**Langkah saat unblock:** (1) round-trip backend: guest A unggah PNG via `PUT /me/avatar-image` → `GET /players/{A}/avatar`
+balik 200 image/png; guest B friend A → `/me/friends` tampilkan A `avatarVer>0`; pilih tile `av3` → `GET` jadi 404.
+(2) E2E PlayMode (`run_tests`) 9/9. (3) 2-klien: A unggah foto → B lihat foto A di friend row/slot/popup undangan.
 
 ### T-02..T-07 — REA upgrade-data patches
 Sumber tunggal: **`docs/research/rea-2026-12-07-upgrade-data.md`** (sudah berisi data konkret + mapping).
