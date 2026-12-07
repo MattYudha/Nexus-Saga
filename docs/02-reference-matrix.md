@@ -22,3 +22,18 @@ Prinsip: pakai metode riset **termurah yang cukup**. Reverse engineering biner h
 2. Temuan (struktur data, state, angka)
 3. Apa yang kita adopsi / ubah / buang
 4. Spesifikasi versi Nexus Saga
+
+## Checklist fitur terbukti-pasar (2026-12-07, dari REA AyoDance `list.gul` — 184 root UI)
+OBSERVED: `list.gul` AyoDance mendaftar 184 root UI = peta fitur sosial/ekonomi yang **sudah terbukti laku** di pasar sejenis. Dipakai sebagai **checklist inspirasi untuk roadmap** (bukan target wajib; prioritas tetap ikut roadmap Nexus). Clean-room: yang diambil = *daftar kategori fitur*, bukan layout/aset UI.
+
+| Root UI (AyoDance) | Sistem Nexus (padanan) | Status di Nexus |
+|---|---|---|
+| `LumiGacha` / `LumiInventory` / `LumiUpgradeZone` | Gacha + Inventory + Upgrade | belum |
+| `AudiPass` / `AudiPassRenewal` | Battle Pass | belum |
+| `CoupleGarden*` / `SoulMate` | Couple/Soulmate system | belum |
+| `FamBossBattleRoot` / `ClubGuildRoot` | Squad/Guild + Guild Boss | **Squad ADA**; boss belum |
+| `RpsMiniGameEvent` / `PianoChallengePopup` | Mini-game event | belum |
+| `AvatarDyeingRoot` / `AvatarMakupRoom` / `DressingRoomBoard` | Avatar cosmetics/dyeing | **avatar ADA**; dyeing belum |
+| `MiniShopBoard` / `FMPreviewUI` | Shop + preview | belum |
+
+Detail + peta temuan: `research/rea-2026-12-07-upgrade-data.md` §7.

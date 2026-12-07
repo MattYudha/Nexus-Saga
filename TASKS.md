@@ -23,10 +23,10 @@
 | T-01 | Avatar-sync: verifikasi E2E + uji 2-pemain (foto device terlihat semua pemain) | BLOCKED(env: Unity MCP mati + Docker host-proxy 5080 flaky) | commit `0f60866`; endpoint `/me/avatar-image`, `/players/{id}/avatar` | E2E PlayMode 9/9 + screenshot 2 akun saling lihat foto |
 | T-02 | REA-patch kamera default → `docs/06 §1` + blok data di `docs/13` | DONE (2026-12-07, `06 §1.1` + `13 §9`) | `docs/research/rea-2026-12-07-upgrade-data.md` §2 | ✅ tabel kamera OBSERVED + alur UpdatePos masuk doc |
 | T-03 | REA-patch OBB: depth 6 face-axis + `axisIndex` → `docs/13 §3/§8` | DONE (2026-12-07, `13 §8.1` + pointer §3) | `…upgrade-data.md` §3 | ✅ pseudocode fixed-point + axisIndex di doc |
-| T-04 | REA-patch Hero Swap constraint (cooldown/HP/SwapLock/1800-1810) → `docs/08 §6` | TODO | `…upgrade-data.md` §5 | daftar wajib Nexus di doc |
-| T-05 | REA-patch VFX deklaratif (template+rentang+pool) → `docs/19`/`21` | TODO | `…upgrade-data.md` §6 | skema VFX + aturan pool di doc |
-| T-06 | REA-patch jiggle client-only (substep 1/60, bone, sphere) → `docs/06 §2`/`21` | TODO | `…upgrade-data.md` §4 | skema jiggle di doc |
-| T-07 | REA-patch checklist fitur sosial/ekonomi (list.gul) → `docs/02`/roadmap | TODO | `…upgrade-data.md` §7 | checklist masuk roadmap |
+| T-04 | REA-patch Hero Swap constraint (cooldown/HP/SwapLock/1800-1810) → `docs/08 §6` | DONE (2026-12-07, `08 §6.3` W1–W5) | `…upgrade-data.md` §5 | ✅ daftar wajib Nexus di doc |
+| T-05 | REA-patch VFX deklaratif (template+rentang+pool) → `docs/19`/`21` | DONE (2026-12-07, `21 §5.1`) | `…upgrade-data.md` §6 | ✅ skema VFX + aturan pool di doc |
+| T-06 | REA-patch jiggle client-only (substep 1/60, bone, sphere) → `docs/06 §2`/`21` | DONE (2026-12-07, `06 §2.1`) | `…upgrade-data.md` §4 | ✅ skema jiggle di doc |
+| T-07 | REA-patch checklist fitur sosial/ekonomi (list.gul) → `docs/02`/roadmap | DONE (2026-12-07, `02` + ROADMAP §2) | `…upgrade-data.md` §7 | ✅ checklist masuk roadmap |
 | T-08 | SOCIAL-4 R-4: realtime SignalR Room (ganti polling /me/room) | TODO | `docs/research/signalr-unity-setup.md` + `signalr-backend` | push realtime < polling |
 | T-09 | SOCIAL-4 R-3: Photon sesi N-manusia + pembagian tim (= NX-27) | BLOCKED(butuh playtest Photon multi-klien) | `docs/research/room-party-schema.md` | match 2+ klien manusia live |
 | T-10 | SOCIAL-2b: impor DLL SignalR di klien Unity | BLOCKED(butuh DLL + playtest) | `docs/research/signalr-unity-setup.md` | event `chat` realtime jalan |

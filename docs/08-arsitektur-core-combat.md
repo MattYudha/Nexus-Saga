@@ -157,6 +157,19 @@ Reaksi ditentukan oleh **HitDef penyerang**, bukan kode korban (prinsip Ikemen).
 - State: `1800 SwapOut` (rentan) → `1810 SwapIn`. Hero masuk di posisi yang sama dengan arah hadap yang sama.
 - Keterbacaan 5v5: 10 pemain × 3 hero = 30 kit. HUD menampilkan squad tiap lawan, dan swap diberi VFX/sfx khas.
 
+### 6.3 Validasi REA — wajib di atas Ikemen (2026-12-07, `rea-2026-12-07-temuan` §4)
+Ikemen GO `TagIn`/`TagOut` (MIT, referensi format) OBSERVED hanya menyediakan: `changeState` / `standby` / `ctrl` / `changeTagOrder` / `changeTagLeader`; `SCF_standby` → kontrol false, **hit-detection dilewati**, kamera tak ikut, **tetapi karakter tetap disimulasi**. Ikemen **TIDAK punya**: cooldown, HP bersama, biaya swap, atau larangan swap-saat-hitstun. Artinya patch §6.2 **bukan opsional** — tanpa daftar di bawah, swap jadi pembatal animasi/combo tanpa batas. **Promosikan S1–S5 dari "usulan" → WAJIB:**
+
+| # | Aturan wajib Nexus (tak ada di Ikemen) | Rujukan |
+|---|---|---|
+| W1 | **Cooldown swap:** 3 dtk netral / 12 dtk defensif, satu timer bersama (S2) | §6.1, §6.2 S2 |
+| W2 | **HP milik pemain** (bukan per-karakter yang pulih saat swap) | §6.1 |
+| W3 | **`SwapLock`** saat startup / hitstun / Critical (S4+S5) | §6.2 S4/S5, §7.2 |
+| W4 | **State 1800 SwapOut (rentan) / 1810 SwapIn** + **i-frame 10 tick** di SwapIn (S3) | §6.2 S3, selaras §6.1 |
+| W5 | **Juggle = pool milik korban (S1)**, jangan di-reset saat penyerang swap | §6.2 S1, `13 §7.2` |
+
+Semua angka = **PROPOSED** (keputusan desain Nexus); yang **OBSERVED** hanya *ketiadaan* fitur ini di Ikemen. Simpan di `NxTuning` swap (tunable tanpa build ulang).
+
 ## 7. Gear Drop (Opsi B)
 ### 7.1 Model loadout (terpisah dari state badan)
 ```

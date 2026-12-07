@@ -186,11 +186,11 @@ Pakai sebagai **checklist terbukti-pasar**, bukan target wajib; prioritas tetap 
 
 - [x] `docs/06 §1`: tempel tabel kamera §2 sebagai **default OBSERVED** + alur `UpdatePos`. (2026-12-07, §1.1; blok data di `13 §9`) — T-02
 - [x] `docs/13 §3`/`§8`: ganti deskripsi OBB dengan pseudocode §3 (6 face-axis + `axisIndex` wajib; edge boolean). (2026-12-07, §8.1 + pointer §3) — T-03
-- [ ] `docs/08 §6`: tambah daftar wajib §5 (cooldown/HP/SwapLock/state 1800-1810/juggle S1).
-- [ ] `docs/19`/`21`: tambah skema VFX deklaratif §6 (template + rentang + pool).
-- [ ] Game `NxTuning` (atau config kamera): seed default kamera §2 (saat kamera 3D arena dibangun).
-- [ ] Skema hero JSON (`13 §5`): tambah blok `jiggle` §4 (client-only) + pastikan hitbox `axisIndex`.
-- [ ] Roadmap/`02`: tambah checklist fitur §7 (tandai yang sudah ada: Squad, Avatar).
+- [x] `docs/08 §6`: tambah daftar wajib §5 (cooldown/HP/SwapLock/state 1800-1810/juggle S1). (2026-12-07, §6.3 W1–W5) — T-04
+- [x] `docs/19`/`21`: tambah skema VFX deklaratif §6 (template + rentang + pool). (2026-12-07, `21 §5.1` + artefak `fx_<id>.json`) — T-05
+- [ ] Game `NxTuning` (atau config kamera): seed default kamera §2 (saat kamera 3D arena dibangun). (menunggu kamera 3D arena dibangun — fase modeling)
+- [x] Skema hero JSON (`13 §5`): tambah blok `jiggle` §4 (client-only) + pastikan hitbox `axisIndex`. (2026-12-07, jiggle di `06 §2.1`; `axisIndex` di `13 §8.1`) — T-06
+- [x] Roadmap/`02`: tambah checklist fitur §7 (tandai yang sudah ada: Squad, Avatar). (2026-12-07, `02` + baris ROADMAP §2) — T-07
 
 ## 9. Masih terbuka (jangan dikunci) + clean-room
 

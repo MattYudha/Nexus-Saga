@@ -47,6 +47,7 @@ Satu pemain bisa: **login → lobby → ruang ladder → match ranked 1v1 → la
 | Faction War, Nexus Cup (5v5) | Antre (Fase 3+) | docs/24 §10 |
 | Squad War + Squad Shop, Relic | Antre (Fase 3) | docs/24, K-09 |
 | Sistem season (buka kunci faksi otomatis) | Antre | docs/35 |
+| Checklist fitur terbukti-pasar (gacha/battle-pass/dyeing/mini-game/boss) | Antre (inspirasi) | docs/02 — dari REA `list.gul`; prioritas tetap ikut roadmap |
 | **Utang rilis**: admin berbasis role (ganti `X-Admin-Secret`) | Antre (wajib sebelum rilis) | docs/91 #10 |
 | **Utang rilis**: aktifkan kembali proteksi demosi (`grace=3`) | Antre (wajib sebelum rilis) | docs/33 |
 

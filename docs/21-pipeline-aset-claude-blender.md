@@ -107,6 +107,23 @@ flowchart TB
 | `hero_<id>.glb` | mesh + Shared Rig + LOD + socket | engine client |
 | `anim_<name>.glb/.anim` | klip ter-retarget | engine client (sampling per frame, `18 §5`) |
 | `asset_manifest.json` | id numerik + assetKey + hash | Addressables/CDN (`15`, `18`) |
+| `fx_<id>.json` | template partikel deklaratif (rentang min–max) | engine client (VFX, **view-layer**) |
+
+### 5.1 Skema VFX deklaratif (2026-12-07, dari REA AyoDance `AvTblPtLst.dat`)
+OBSERVED: AyoDance menyimpan efek sebagai **tabel teks 44 kelas**, tiap subclass punya **rentang min–max** untuk pos/vel/akl/rot/rotVel/skala/skalaVel/jumlah/warna/warnaVel/warp/burn, plus flag `Blbd` (billboard), `StrT` (start time), `ImgN` (ref image). Bukti bahwa VFX bisa **template data-driven**, bukan satu prefab per efek. Skema target Nexus (Addressables + JSON, runtime **pool** bukan `new`):
+
+```jsonc
+// fx_hit_heavy.json — efek = template + rentang; sampling per-partikel saat spawn
+{ "effectId": "hit_heavy", "billboard": true, "startTimeMs": 0, "imageRef": "fx_spark",
+  "particleCount": [50, 300],                       // rentang [min, max]
+  "pos":   [[-x,-y,-z], [x,y,z]],  "vel":   [[...],[...]],  "accel": [[...],[...]],
+  "rot":   [[...],[...]],          "rotVel":[[...],[...]],
+  "scale": [s0, s1],               "scaleVel":[v0, v1],
+  "color": [[r,g,b,a],[r,g,b,a]],  "colorVel":[[...],[...]],
+  "warp":  [[...],[...]],          "burn":  [[...],[...]] }
+```
+
+**Wajib:** runtime **instansiasi dari pool** (pra-alokasi per `effectId`), **tidak** membuat objek baru per efek (hindari GC spike). VFX = **presentasi murni** di view-layer — di luar Combat Core/determinisme (selaras `19 §G1` snapshot bebas kosmetik). Tuning lewat data `fx_<id>.json`, bukan kode.
 
 ## 6. Urutan pemakaian pipeline (sinkron dgn fase)
 1. **Sekarang → mendukung Spike:** Claude+bpy bangun **training arena + collider JSON** (tanpa engine, output dipakai S-04). Ini satu-satunya aset yang spike butuh.

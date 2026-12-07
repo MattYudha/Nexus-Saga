@@ -58,6 +58,30 @@ Aturan:
 - Gear yang jatuh di lantai diberi outline warna tim + ikon di HUD.
 - Mekanik pungut gear musuh: **perlu diverifikasi** saat membedah client LostSaga. Bila dipakai, gear pungutan tampil dalam versi default (tanpa skin pemilik).
 
+### 2.1 Jiggle rambut/kain — CLIENT-ONLY (2026-12-07, REA `io3dengine` `rea-2026-12-07-temuan` §1)
+OBSERVED dari `ioSkeleton` rope: integrator dipanggil per-rope dengan **substep tetap `1/60 s`** (`n = max(1, floor(dt_ms / 16.6667))`); rantai dibangun dari **hierarki bone nyata** (jarak node = jarak bone); partikel = **`btSphereShape`** (radius dari param); gravitasi dari `param[0]` sebagai `(0,-v,0)`.
+
+```
+// jiggle update — CLIENT-ONLY, view-layer. JANGAN tulis state sim/combat.
+n = clamp(max(1, floor(dt_ms / 16.6667)), 1, 4)   // clamp 4 agar frame-drop tak meledak (PROPOSED)
+for i in 1..n: integrateRope(step = 1/60, gravity = param0, chainConstraint, sphereCollision)
+syncBonePose()
+```
+
+Skema parameter (`13 §5` blok hero; makna `param[2..4]` **INFERRED → PROPOSED**):
+```jsonc
+"jiggle": {
+  "gravity": 9.8,   // param0 OBSERVED = gravitasi (0,-v,0); 9.8 = PROPOSED default
+  "radius":  1.0,   // param1 OBSERVED = radius sphere (default engine 1.0)
+  "coefA":   0.5,   // param2 OBSERVED clamp[0,1]; makna INFERRED (damping/limit)
+  "coefB":   0.5,   // param3 OBSERVED clamp[0,1]; makna INFERRED
+  "solver":  0.5,   // param4 OBSERVED default 0.5; stiffness/limit INFERRED
+  "colliders": []   // handoff config rantai (INFERRED isi)
+}
+```
+
+**Wajib:** jiggle hoodie/rambut/trinket **tidak boleh** menulis state combat; collision pakai **sphere vs pushbox/OBB** fixed-point **di layer render** (bukan sim). Tuning lewat data, bukan kode. Lihat VFX view-layer sejenis di `21 §5.1`. Terbuka: **U1** makna `param[2..4]`.
+
 ## 3. Gold sink (pelengkap ekonomi)
 Selain sewa dan rent-to-own: tiket masuk Relic, pembelian hero, ganti nama, dye/ganti warna kostum, furnitur Squad HQ, biaya daftar turnamen komunitas. Tidak ada biaya perbaikan gear, karena terasa menghukum pemain.
 
