@@ -60,6 +60,8 @@ PROPOSED (rekomendasi **(b)**): tiru VM = berminggu-minggu + risiko determinisme
 OBSERVED: `.air` menyimpan persegi AABB per frame: `Clsn1`=attack, `Clsn2`=hurt, `x1,y1,x2,y2` lokal (Y ke bawah negatif). Contoh stand `Clsn2[0]=-13,0,16,-79` (`kfm.air:8-10`). `clsnOverlap` (`system.go:2092-2156`): mirror X bila `facing<0`, skala, **OBB path** bila `angle` di-set (`:2138-2143`). Z **terpisah** sebagai interval kedalaman `zAxisOverlap` (`system.go:2082-2091`).
 
 > **Validasi dari RE LostSaga `io3dengine.dll`** (`research/io3dengine-lostsaga.md`): engine LostSaga pakai **OBB + Sphere, TANPA capsule**, transform OBB via (pos, quat) — persis pola di bawah. Pertimbangkan drop capsule → OBB+Sphere saja untuk sederhana.
+>
+> **Kedalaman penetrasi + arah pushback OBB–OBB:** lihat **§8.1** — SAT 15-sumbu, depth dari 6 face-axis saja (edge-axis boolean-only), wajib simpan `axisIndex` untuk arah knockback.
 
 PROPOSED format 3D:
 ```
@@ -163,6 +165,28 @@ Pisahkan 3 peran collider — **jangan satu bentuk untuk semua**:
 | **Pushbox (gerak lantai/dinding antar-pemain)** | **Upright Cylinder (lingkaran X-Z + tinggi Y)** atau Sphere | Lingkaran X-Z **tidak terpengaruh yaw** → tidak nyangkut di sudut saat berputar di tepi dinding/tangga. OBB sudutnya melebar saat berputar = nyangkut |
 
 Collision Core final: **OBB + Sphere** (hit/hurt) + **Upright Cylinder** (pushbox/arena). Capsule dibuang.
+
+### 8.1 Kedalaman OBB–OBB: SAT 15-sumbu, depth dari 6 face-axis (2026-12-07, REA `io3dengine`)
+OBSERVED dari `ioMath::TestIntersection` (`rea-2026-12-07-temuan` §3): uji tumbukan pakai **SAT 15 sumbu**, tetapi **kedalaman penetrasi hanya dihitung dari 6 sumbu face** (3 face A + 3 face B). **9 sumbu edge×edge hanya boolean** — bisa membatalkan tumbukan (jadi sumbu pemisah), tetapi **tidak** ikut menentukan depth. **Tanpa epsilon**; banding `<=` pada nilai absolut.
+
+```
+depthOBB(A, B) -> (hit, depth, axisIndex):
+  if A.disabled or B.disabled: return (false, _, _)
+  d = B.center - A.center
+  best = +INF ; bestAxis = -1
+  for idx, axis in [A.x, A.y, A.z, B.x, B.y, B.z]:         // HANYA 6 face-axis
+      projD  = |dot(axis, d)|
+      radius = extentOwn(axis) + Σ_k extentOther(k) * |dot(axis, otherAxis_k)|
+      if projD > radius: return (false, _, _)              // sumbu pemisah → tak tumbukan
+      if radius - projD < best: best = radius - projD ; bestAxis = idx
+  for 9 edge pairs cross(A.i, B.j):                        // boolean only (tak set depth)
+      if |axis| ≈ 0: continue                              // sejajar → lewati
+      if |dot(axis, d)| > Σ extentA*|dot(axis, A)| + Σ extentB*|dot(axis, B)|:
+          return (false, _, _)
+  return (true, best, bestAxis)
+```
+
+**Wajib ditambah Nexus (tidak ada di engine asli):** simpan **`axisIndex`** (sumbu face pemenang, 0–5) untuk **arah pushback** — engine aslinya tak menyimpannya di out-param, jadi tanpa ini knockback OBB kehilangan arah. Determinisme fixed-point: `dot`/`abs`/`compare`/`min` aman fixed-point; **`cross` butuh rentang 64-bit** (produk dua Fix bisa overflow 32-bit). Aturan ini **mengonfirmasi §8** (OBB+Sphere, buang capsule) dan menambah aturan **edge-axis boolean-only**. Terbuka: **U3** apakah caller `TestIntersection` menurunkan normal pushback dari `axisIndex` (lihat `rea-2026-12-07-upgrade-data` §9).
 
 ---
 

@@ -185,7 +185,7 @@ Pakai sebagai **checklist terbukti-pasar**, bukan target wajib; prioritas tetap 
 ## 8. Checklist patch konkret (per file)
 
 - [x] `docs/06 §1`: tempel tabel kamera §2 sebagai **default OBSERVED** + alur `UpdatePos`. (2026-12-07, §1.1; blok data di `13 §9`) — T-02
-- [ ] `docs/13 §3`/`§8`: ganti deskripsi OBB dengan pseudocode §3 (6 face-axis + `axisIndex` wajib; edge boolean).
+- [x] `docs/13 §3`/`§8`: ganti deskripsi OBB dengan pseudocode §3 (6 face-axis + `axisIndex` wajib; edge boolean). (2026-12-07, §8.1 + pointer §3) — T-03
 - [ ] `docs/08 §6`: tambah daftar wajib §5 (cooldown/HP/SwapLock/state 1800-1810/juggle S1).
 - [ ] `docs/19`/`21`: tambah skema VFX deklaratif §6 (template + rentang + pool).
 - [ ] Game `NxTuning` (atau config kamera): seed default kamera §2 (saat kamera 3D arena dibangun).
