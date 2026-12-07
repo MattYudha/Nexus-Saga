@@ -16,6 +16,32 @@ Keputusan "2.5D side-view (seperti LostSaga)" **keliru**: LostSaga bukan side-vi
 
 Konsekuensi: Ikemen GO (2D) tetap dipakai sebagai referensi **format data state & HitDef**, bukan referensi ruang/fisika.
 
+### 1.1 Default kamera OBSERVED (REA io3dengine — `rea-2026-12-07-temuan` §2)
+Nilai berikut **OBSERVED** dari `ioTargetLookAtCameraController` (LostSaga `io3dengine.dll`) — aman dipakai sebagai **default awal** kamera quarter-view Nexus. Spesifikasi datanya (JSON) di `13 §9`. Tandai **OBSERVED** (bukan PROPOSED) karena berasal dari artefak, bukan tebakan desain.
+
+| Parameter | Nilai | Catatan |
+|---|---|---|
+| Jarak kamera (rest / min / max / current) | **400 / 100 / 1000 / 400** | `snapThreshold` 1.0 → bila `|dist−400|<1`, snap ke 400 |
+| Tinggi (`height`) | **1000** | offset lookAt |
+| Spring jarak (k / d) | **2.5 / 0.25** | efektif 2K=5.0, 2D=0.5 |
+| Spring posisi+rotasi (k / d) | **5.0 / 0.25** | satu spring untuk camPos |
+| `rotateSpeed` | **4.0** | pengali input rotasi |
+| Sensitivitas (yaw / pitch) | **0.1 / 0.07** | `yaw -= in*rotSpeed*0.1`; `pitch -= in*rotSpeed*0.07` |
+| Batas pitch | **±70°** | clamp |
+| `moveSpeed` | 50 | OBSERVED nilai; **peran INFERRED → PROPOSED** |
+
+Alur `UpdatePos` (ditulis ulang, clean-room — pola perilaku, bukan salinan kode):
+```
+lookAt = targetPos (+ kompensasi tinggi 1000)
+dist   = springDamp(k=5.0, d=0.5, cur=dist, rest=400); clamp(100,1000); if |dist-400|<1 → 400
+yaw   -= inYaw   * 4.0 * 0.1 ;  pitch -= inPitch * 4.0 * 0.07 ;  pitch = clamp(±70)
+target = lookAt + rotate(back, yaw, pitch) * dist
+camPos = springDamp(k=5.0, d=0.25, cur=camPos, target); camPos = lookAt + normalize(camPos-lookAt)*dist
+occlusion: ray camPos→lookAt vs sphere(lookAt, dist) → pull-in ke titik kontak
+```
+
+**Aturan wajib (desain Nexus):** kamera = **presentasi murni** — pakai `dt` client, **tak boleh** memengaruhi hitbox/sim/determinisme. Sediakan **3 spring terpisah** (jarak / posisi / rotasi) + occlusion pull-in. **PROPOSED tambahan:** screen-shake & hit-zoom sebagai offset/FOV *additive* di layer kamera (engine asli tak punya `Shake`), diskalakan dari "berat" hit. Terbuka: **U2** `moveSpeed=50` peran belum pasti (lihat `rea-2026-12-07-upgrade-data` §9).
+
 ## 2. Avatar vs Gear di arena
 **Usulan: Opsi B dengan aturan siluet.**
 

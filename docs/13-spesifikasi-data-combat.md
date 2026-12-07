@@ -163,3 +163,27 @@ Pisahkan 3 peran collider — **jangan satu bentuk untuk semua**:
 | **Pushbox (gerak lantai/dinding antar-pemain)** | **Upright Cylinder (lingkaran X-Z + tinggi Y)** atau Sphere | Lingkaran X-Z **tidak terpengaruh yaw** → tidak nyangkut di sudut saat berputar di tepi dinding/tangga. OBB sudutnya melebar saat berputar = nyangkut |
 
 Collision Core final: **OBB + Sphere** (hit/hurt) + **Upright Cylinder** (pushbox/arena). Capsule dibuang.
+
+---
+
+## 9. Blok data kamera arena (default OBSERVED, 2026-12-07 dari REA io3dengine)
+Spesifikasi data tuning kamera quarter-view. Angka = **OBSERVED** dari `ioTargetLookAtCameraController` (LostSaga). Wadah/skema = **PROPOSED** (keputusan Nexus). Deskripsi perilaku + alur `UpdatePos` ada di `06 §1.1`. Kamera **presentasi murni** — pakai `dt` client, **tidak** masuk sim/determinisme.
+
+```jsonc
+// camera_arena.tuning (wadah PROPOSED; angka = OBSERVED dari engine)
+{
+  "distance":    { "rest": 400, "min": 100, "max": 1000, "current": 400, "snapThreshold": 1.0 },
+  "height":      1000,
+  "springDist":  { "k": 2.5, "d": 0.25 },   // efektif 2K=5.0, 2D=0.5
+  "springMove":  { "k": 5.0, "d": 0.25 },   // posisi & rotasi camPos
+  "rotateSpeed": 4.0,
+  "sensitivity": { "yaw": 0.1, "pitch": 0.07 },  // yaw -= in*rotSpeed*0.1 ; pitch -= in*rotSpeed*0.07
+  "pitchLimitDeg": 70,                            // clamp ±70
+  "moveSpeed": 50,                                // OBSERVED nilai; peran INFERRED → PROPOSED (U2)
+  // PROPOSED tambahan Nexus (layer presentasi, additive):
+  "shake":  { "enabled": true, "scaleFromHitWeight": true },
+  "hitZoom":{ "enabled": true, "fovDeltaMax": 6 }
+}
+```
+
+Seed default ini ke `NxTuning`/config kamera **saat kamera 3D arena dibangun** (lihat checklist `rea-2026-12-07-upgrade-data` §8).
