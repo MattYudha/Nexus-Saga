@@ -191,23 +191,21 @@ depthOBB(A, B) -> (hit, depth, axisIndex):
 ---
 
 ## 9. Blok data kamera arena (default OBSERVED, 2026-12-07 dari REA io3dengine)
-Spesifikasi data tuning kamera quarter-view. Angka = **OBSERVED** dari `ioTargetLookAtCameraController` (LostSaga). Wadah/skema = **PROPOSED** (keputusan Nexus). Deskripsi perilaku + alur `UpdatePos` ada di `06 §1.1`. Kamera **presentasi murni** — pakai `dt` client, **tidak** masuk sim/determinisme.
+Spesifikasi data tuning kamera quarter-view **Nexus, dalam METER** (koreksi T-12, 2026-12-19). Angka io3dengine asli memakai satuan engine LostSaga (≈cm) dan menyertakan rotasi pemain yang **tidak** dipakai (kamera Nexus tetap, `06 §1`) — tabel asli + alasan konversi di `06 §1.1`. Kamera **presentasi murni** — float + `dt` client, **tidak** masuk sim/determinisme.
 
 ```jsonc
-// camera_arena.tuning (wadah PROPOSED; angka = OBSERVED dari engine)
+// camera_arena.tuning — Nexus (meter). Implementasi: NexusView (T-13).
 {
-  "distance":    { "rest": 400, "min": 100, "max": 1000, "current": 400, "snapThreshold": 1.0 },
-  "height":      1000,
-  "springDist":  { "k": 2.5, "d": 0.25 },   // efektif 2K=5.0, 2D=0.5
-  "springMove":  { "k": 5.0, "d": 0.25 },   // posisi & rotasi camPos
-  "rotateSpeed": 4.0,
-  "sensitivity": { "yaw": 0.1, "pitch": 0.07 },  // yaw -= in*rotSpeed*0.1 ; pitch -= in*rotSpeed*0.07
-  "pitchLimitDeg": 70,                            // clamp ±70
-  "moveSpeed": 50,                                // OBSERVED nilai; peran INFERRED → PROPOSED (U2)
-  // PROPOSED tambahan Nexus (layer presentasi, additive):
+  "pitchDeg": 45, "yawDeg": 0,                       // tetap (framing lama (0,12,-11))
+  "distance": { "rest": 16, "min": 8, "max": 24 },   // m; rasio ≈ min:rest:max engine (0.25:1:2.5) dipersempit
+  "followRate": 5.0,      // /dtk — k spring posisi OBSERVED (5.0), pakai lerp 1-e^(-k·dt)
+  "distRate":   2.5,      // /dtk — k spring jarak OBSERVED (2.5)
+  "deadZone":   0.01,     // m — snap 1.0 unit engine ≈ 1 cm
+  "target": "localHero",  // fallback (0,0,0)
+  // PROPOSED tambahan Nexus (layer presentasi, additive) — belum diimplementasi:
   "shake":  { "enabled": true, "scaleFromHitWeight": true },
   "hitZoom":{ "enabled": true, "fovDeltaMax": 6 }
 }
 ```
 
-Seed default ini ke `NxTuning`/config kamera **saat kamera 3D arena dibangun** (lihat checklist `rea-2026-12-07-upgrade-data` §8).
+Field io3dengine yang **dibuang**: `rotateSpeed`, `sensitivity`, `pitchLimitDeg`, `moveSpeed`, `height` (pitch Nexus tetap).
