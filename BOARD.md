@@ -178,7 +178,7 @@ Legend sub-tugas di sini: ✅ = kode ada + **ter-compile** (CodeGen headless ide
 | ID | Tiket | Status | Catatan |
 |---|---|---|---|
 | NX-20 | Poin f — UI Tab Statistik baru (ring, grid mekanik, radar) | ✅ (2026-11-26) | Stats tab bind `/me/stats` authoritative + radar **5-sumbu persentil** (D16) + grid MEKANIK KHAS; compile 0 err, E2E Profile hijau |
-| NX-21 | Poin g — kartu Disputed "TIDAK DIHITUNG" di UI | ⏳ kode selesai, menunggu tes editor | `DisputeReason` (mismatch/sanity/invariant) + `/api/matches?includeDisputed=true` → kartu abu + alasan di Riwayat & layar hasil; statistik/papan tak berubah |
+| NX-21 | Poin g — kartu Disputed "TIDAK DIHITUNG" di UI | ✅ (2026-12-19) diverifikasi screenshot play-mode + polish (sembunyikan bar nol/Poin Ladder/K/D, alasan wrap), E2E 10/10, commit `18a7445` | `DisputeReason` (mismatch/sanity/invariant) + `/api/matches?includeDisputed=true` → kartu abu + alasan di Riwayat & layar hasil; statistik/papan tak berubah |
 | NX-22 | 1.4 Tab Hero Favorit (agregasi per hero) | ✅ skema authoritative (2026-11-26) | `GET /api/me/heroes?mode=` (per hero dominan; ranked1v1+battle; K/D hanya ranked1v1; menit main) + klien `GetMyHeroesAsync(mode)` (D17, buang AggHeroes) + grid kartu hero + hero teratas tab Profil. Backend test mode-filter + E2E klien hijau |
 | NX-23 | Poin h — Fase 2: presence, chat ALL/PARTY/SQUAD/ROOM, teman | 🚫 | **K-11** stack realtime |
 | NX-24 | Fase 3 — Party | ❌ | docs/29 |
