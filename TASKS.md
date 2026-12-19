@@ -30,6 +30,9 @@
 | T-08 | SOCIAL-4 R-4: realtime SignalR Room (ganti polling /me/room) | DONE (2026-12-07): backend push 7/7 + klien Unity konsumsi (runtime verified) | `docs/research/signalr-unity-setup.md` + `signalr-backend` | ✅ server push 7/7; ✅ klien Unity gotPush members=1 isLeader=True; PlayMode 9/9 tanpa regresi; polling→fallback 15s |
 | T-09 | SOCIAL-4 R-3: Photon sesi N-manusia + pembagian tim (= NX-27) | BLOCKED(butuh playtest Photon multi-klien) | `docs/research/room-party-schema.md` | match 2+ klien manusia live |
 | T-10 | SOCIAL-2b: impor DLL SignalR di klien Unity | DONE (2026-12-07): NuGetForUnity + SignalR.Client 8.0.34 terpasang, hub nyambung dari Unity (link.xml anti-strip IL2CPP) | `docs/research/signalr-unity-setup.md` | ✅ DLL terpasang + HubConnection connect (chat realtime tinggal wire handler `On("chat")` — infra siap) |
+| T-11 | REA→kode: aturan Hero Swap W1–W5 di sim (cooldown sendiri, SwapLock saat startup/hitstun/Critical, i-frame swap, juggle milik korban). Kini swap = toggle HeroId + debounce `SkillCd=20` | TODO (analisis 2026-12-19) | `docs/08 §6.3` + `NxCombatSystem.cs` (blok "Ganti hero") | ✅ tes sim/E2E swap-lock + SimVersion bump + playtest feel |
+| T-12 | REA-fix docs kamera: angka io3dengine = **satuan engine LostSaga (≈cm)**, Nexus pakai meter → konversi ÷100 / kalibrasi ulang; buang yaw/pitch/sensitivitas (bertentangan dgn keputusan kamera TETAP di `06 §1`) | TODO (analisis 2026-12-19) | `docs/06 §1.1` + `13 §9` | ✅ tabel kamera bersatuan meter, catatan "rotasi player tidak dipakai" |
+| T-13 | Kamera follow ber-spring (client-only, float, dead-zone) gantikan kamera statis `NexusView` (0,12,−11) | TODO (setelah T-12) | `docs/06 §1.1` + `NexusView.cs` Awake | ✅ screenshot play-mode + tak menyentuh state sim |
 <!-- QUEUE:END -->
 
 ---
