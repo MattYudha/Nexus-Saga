@@ -77,25 +77,27 @@ Legend: `[ ]` belum · `[~]` sebagian · `[x]` selesai · **❓** keputusan user
 🔗 docs/15 §4–§7 · research/ayodance-avatar-wardrobe.md · ayodance-observasi.md §1/§C4
 
 **Backend (katalog = data server, bukan hardcode)**
-- [ ] `CosmeticDef { ItemId int, AssetKey, Slot, OccupiesSlots[], BodyType M|F|Unisex, Dyeable, DyeZones, Rarity, Giftable, Tradable=false, EffectRef }`
+- [~] `CosmeticDef { ItemId int, AssetKey, Slot, OccupiesSlots[], BodyType M|F|Unisex, Dyeable, DyeZones, Rarity, Giftable, Tradable=false, EffectRef }`
+  - ✅ dipakai: ItemId, Slot, OccupiesSlots, Rarity, IsDefault, Tint(placeholder ikon), Prices. ⏳ AssetKey/BodyType/Dye*/Giftable/EffectRef menunggu aset 3D & E-D7
   - Slot MVP (subset 13): Hair, Face, Top, Bottom, Shoes, Set, Back, HeadAcc, Badge, Aura (sisanya Fase 3+)
-- [ ] `HeroDef { HeroId, Name, Archetype, PriceGold?, PriceMiCash?, GoldUnlockAfterDays, RotationFree, ReleaseSeason }` (seed TITAN-01, PULSE-X)
-- [ ] `GearDef { GearId, HeroId, Slot(Weapon|Armor|Helmet|Trinket), SkillStateId, PriceGold, PriceMiCash }` (gear = skill, bukan stat)
-- [ ] `PlayerCosmetic { PlayerId, ItemId, AcquiredAt, ExpiresAt?, DyeState, RentToOwnProgress, Equipped }`
-- [ ] `PlayerHero { PlayerId, HeroId, AcquiredAt, Source(Gold|MiCash|Event|Rotation|Starter), MasteryLevel, MasteryXp }`
-- [ ] `PlayerGear { PlayerId, GearId, AcquiredAt, Source }`
-- [ ] Starter grant: pemain baru/lama dapat 2 hero awal + gear default + set kosmetik default (idempotent)
-- [ ] Seed katalog dari file JSON data server (`backend/.../Data/catalog/*.json`), versi + hash
-- [ ] `GET /api/catalog` (cache, ETag) · `GET /api/me/inventory` · `POST /api/me/equip` (validasi slot & Set mengunci Top+Bottom)
-- [ ] Job kedaluwarsa: sewa habis → `Equipped=false` (tidak dihapus); habis di tengah match tetap sampai match selesai
-- [ ] Tes: equip/unequip, aturan Set, item kedaluwarsa
+- [x] `HeroDef { HeroId, Name, Archetype, PriceGold?, PriceMiCash?, GoldUnlockAfterDays, RotationFree, ReleaseSeason }` (seed TITAN-01, PULSE-X)
+- [~] `GearDef { GearId, HeroId, Slot(Weapon|Armor|Helmet|Trinket), SkillStateId, PriceGold, PriceMiCash }` (gear = skill, bukan stat) — ✅ tanpa harga dulu (gear tambahan = F4)
+- [x] `PlayerCosmetic { PlayerId, ItemId, AcquiredAt, ExpiresAt?, DyeState, RentToOwnProgress, Equipped }`
+- [x] `PlayerHero { PlayerId, HeroId, AcquiredAt, Source(Gold|MiCash|Event|Rotation|Starter), MasteryLevel, MasteryXp }`
+- [x] `PlayerGear { PlayerId, GearId, AcquiredAt, Source }`
+- [x] Starter grant: pemain baru/lama dapat 2 hero awal + gear default + set kosmetik default (idempotent)
+- [x] Seed katalog dari file JSON data server (`Data/Catalog/catalog.json`, embedded, divalidasi saat startup), versi + hash
+- [x] `GET /api/catalog` (cache, ETag) · `GET /api/me/inventory` · `POST /api/me/equip` (validasi slot & Set mengunci Top+Bottom)
+- [~] Kedaluwarsa: sewa habis → `Equipped=false` (tidak dihapus) — ✅ dijalankan lazy saat GET inventory/equip (bukan job terjadwal). ⏳ "tetap sampai match selesai" baru relevan saat kosmetik tampil in-match
+- [x] Tes: equip/unequip, aturan Set, item kedaluwarsa
 
 **Klien**
-- [ ] Halaman **INVENTORY** (ganti SEGERA): tab Kosmetik / Hero / Gear, grid item + filter slot, badge sisa durasi, tombol PAKAI/LEPAS
-- [ ] Preview avatar di Inventory (pakai avatar placeholder sampai aset 3D siap — catat keterbatasan)
-- [ ] Hapus `nav-inventory` dari SoonButtons
+- [x] Halaman **INVENTORY** (ganti SEGERA): tab Kosmetik / Hero / Gear, grid item + filter slot, badge sisa durasi, tombol PAKAI/LEPAS
+- [~] Preview avatar — sementara panel "DIPAKAI" per slot + ikon warna; preview 3D menunggu aset (fase modeling)
+- [x] Hapus `nav-inventory` dari SoonButtons
 
-**Verifikasi:** tes backend · screenshot Inventory isi starter · equip tersimpan setelah login ulang
+**✅ SELESAI 2026-12-19 (photon-backend `2562eb2`):** 155/155 hijau (5 tes inventory) · live `/api/catalog` 200 · Unity play-mode: starter 2 hero/8 gear/5 kosmetik, pasang Jaket → Kaos Dasar lepas, pasang Set → Atasan+Bawahan tertutup, sewa tampil "Sisa 6h 23j" (screenshot 4 tab) · equip tersimpan di server.
+**Verifikasi (rencana awal):** tes backend · screenshot Inventory isi starter · equip tersimpan setelah login ulang
 
 ---
 
