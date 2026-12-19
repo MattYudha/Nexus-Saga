@@ -51,24 +51,25 @@ Legend: `[ ]` belum · `[~]` sebagian · `[x]` selesai · **❓** keputusan user
 🔗 docs/15 §2, §11 · docs/09 §6 · docs/01 Ekonomi · docs/24 §2/§10a
 
 **Backend**
-- [ ] Entity `Wallet { PlayerId PK, Gold int, Ticket int, MiCash int, UpdatedAt }` (+ dibuat otomatis untuk pemain lama via backfill)
-- [ ] Entity `LedgerEntry { Id, PlayerId, Currency(Gold|Ticket|MiCash), Delta, BalanceAfter, Reason, RefId, IdempotencyKey UNIQUE, CreatedAt }`
-- [ ] `WalletService.ApplyAsync(playerId, currency, delta, reason, refId, idemKey)` — satu transaksi DB, tolak saldo minus, idempotent (key sama → hasil lama)
-- [ ] Migrasi `AddWalletLedger`
-- [ ] `GET /api/me/wallet` → `{gold,ticket,micash}`; `GET /api/me/ledger?limit=` (riwayat transaksi)
-- [ ] Reward Gold per match di `MatchService` finalisasi (angka E-D2, idemKey = `match:{gameId}:{playerId}`), Disputed/practice = 0
+- [x] Entity `Wallet { PlayerId PK, Gold int, Ticket int, MiCash int, UpdatedAt }` (+ dibuat otomatis untuk pemain lama via backfill)
+- [x] Entity `LedgerEntry { Id, PlayerId, Currency(Gold|Ticket|MiCash), Delta, BalanceAfter, Reason, RefId, IdempotencyKey UNIQUE, CreatedAt }`
+- [x] `WalletService.ApplyAsync(playerId, currency, delta, reason, refId, idemKey)` — satu transaksi DB, tolak saldo minus, idempotent (key sama → hasil lama)
+- [x] Migrasi `AddWalletLedger`
+- [x] `GET /api/me/wallet` → `{gold,ticket,micash}`; `GET /api/me/ledger?limit=` (riwayat transaksi)
+- [x] Reward Gold per match di `MatchService` finalisasi (angka E-D2, idemKey = `match:{gameId}:{playerId}`), Disputed/practice = 0
 - ~~Batas Gold harian~~ — DIBATALKAN (E-D2: tanpa batas)
-- [ ] Push SignalR `wallet` ke grup `user:{id}` saat saldo berubah
-- [ ] Admin: `POST /api/admin/wallet/grant` (audit, untuk tes & kompensasi)
-- [ ] Tes: idempotensi, saldo minus ditolak, reward match sekali, batas harian
+- [x] Push SignalR `wallet` ke grup `user:{id}` saat saldo berubah
+- [x] Admin: `POST /api/admin/wallet/grant` (audit, untuk tes & kompensasi)
+- [x] Tes: idempotensi, saldo minus ditolak, reward match sekali, batas harian
 
 **Klien**
-- [ ] `NexusBackend.GetWalletAsync()` + handler push `wallet`
-- [ ] Top bar `gold-val/ticket-val/diamond-val` terisi data asli + ikon + tooltip (BOARD B3)
-- [ ] Fix: bar `xp-fill` top bar diisi dari `accountXp` (sekarang selalu 0%)
-- [ ] Layar hasil match: baris "+XP · +Gold"
+- [x] `NexusBackend.GetWalletAsync()` + handler push `wallet`
+- [x] Top bar `gold-val/ticket-val/diamond-val` terisi data asli + ikon + tooltip (BOARD B3)
+- [x] Fix: bar `xp-fill` top bar diisi dari `accountXp` (sekarang selalu 0%)
+- [~] Layar hasil match: "+N Gold" di kartu riwayat & detail/hasil (✅); "+XP" belum
 
-**Verifikasi:** backend tes hijau · E2E: main practice/ranked → saldo naik sesuai · screenshot top bar
+**✅ SELESAI 2026-12-19 (commit `a239629`):** backend 150/150 hijau · live: guest uji Battle menang → wallet 0→40, ledger `match_reward`, `goldEarned` di riwayat · Unity: push `wallet` → top bar **G 40** tanpa refresh (screenshot) · klien compile 0 err.
+**Verifikasi (rencana awal):** backend tes hijau · E2E: main practice/ranked → saldo naik sesuai · screenshot top bar
 
 ---
 
