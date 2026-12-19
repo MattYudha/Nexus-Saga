@@ -1,0 +1,293 @@
+# 37 — CHECKLIST TAHAP META & EKONOMI (satu skema pengerjaan)
+
+> Dibuat 2026-12-19 dari baca-ulang **seluruh docs + research + audit kode `photon-backend`**.
+> Ini SATU-SATUNYA daftar kerja untuk fitur lobby yang masih "Segera Hadir": Shop, Inventory, Hero Deck,
+> Quest, Event, HQ, Plaza, Street Room, Mail, mata uang (Gold/Ticket/MiCash), skema beli, top-up, gacha.
+> Aturan: kerjakan **berurutan per fase** (fase bawah bergantung pada fase atas), centang `[x]` + tulis bukti/commit.
+> Schema diambil dari docs (JANGAN karang). Bila docs kosong → ditandai **USULAN** dan butuh OK user dulu.
+
+Legend: `[ ]` belum · `[~]` sebagian · `[x]` selesai · **❓** keputusan user · 🔗 sumber spec
+
+---
+
+## 0. STATUS NYATA SAAT INI (audit kode 2026-12-19)
+
+| Fitur | Status | Bukti |
+|---|---|---|
+| Wallet Gold/Ticket/Diamond | ❌ belum ada (top bar statis "0", tombol + disembunyikan) | `TopBar.uxml:24-42`, `Settings.cs:21-23` HiddenButtons |
+| Beli / top-up / ledger | ❌ nol entity/endpoint | grep backend: tak ada wallet/ledger/shop/purchase |
+| Shop, Inventory, Quest, Event, Mail, HQ, Plaza, Street | ❌ tombol → halaman generik "SEGERA HADIR" | `Settings.cs:21` SoonButtons, `LobbyMain.uxml:165-177` |
+| Gacha | ❌ tak ada tombol sama sekali | — |
+| Hero Deck | 🟡 2 kartu hardcode (TITAN-01, PULSE-X), filter tak jalan, tanpa kepemilikan | `NexusLobbyController.cs:437-460` |
+| Quest squad | 🟡 3 quest mingguan + 4 milestone dihitung on-the-fly, **reward tanpa satuan & tak bisa diklaim** | `SquadEndpoints.cs:294-325` |
+| Pengumuman | ✅ backend+panel lobby jalan; buat hanya via curl `X-Admin-Secret` (tanpa UI admin) | `AnnouncementEndpoints.cs`, `Settings.cs:207-227` |
+| Level/XP akun | ✅ backend (+100 menang/+60 kalah, +15% faksi minoritas); ❗bar `xp-fill` di top bar tak pernah diisi | `MatchService.cs:386`, `TopBar.uxml:16` |
+| Reward match | 🟡 hanya XP + rating + poin squad; **Gold per match belum didefinisikan di docs mana pun** | docs/24 §2, docs/32 |
+| Room/party | ✅ Room/RoomMember (kumpul+ready+invite) — bukan room browser publik | `RoomEndpoints.cs` |
+| Infrastruktur siap pakai | ✅ JWT, rate-limit, SignalR `/hub` (grup user/squad/lobby), auto-migrate, pola audit `FactionAdminAudit` | `Program.cs`, `NexusHub.cs` |
+
+---
+
+## F0 — KEPUTUSAN DULU (blocker semua fase) ❓
+
+| # | Keputusan | Pilihan / usul | Menghambat |
+|---|---|---|---|
+| [ ] E-D1 | **Nama mata uang premium**: docs/15 + decision-log = **MiCash**; UI lobby (docs/27 §5) = **Diamond** (juga nama tier lama) | Usul: tampilkan **"Diamond"** di UI (familiar pemain ML), field DB tetap `micash` — atau ganti label UI jadi MiCash | F1 |
+| [ ] E-D2 | **Gold per match** (docs kosong) | USULAN: Ranked menang 60 / kalah 30 / seri 40; Battle/Street menang 40 / kalah 20; Practice 0; batas harian 600 Gold dari match (anti-farm, docs/24 §10a "rate-limit") | F1 |
+| [ ] E-D3 | **Harga awal** (docs/91 #4 terbuka; acuan OBSERVED AyoDance ÷ skala) | USULAN: sewa 7h 1.500 Gold / 30h 5.000 Gold / permanen 300 MiCash; hero 12.000 Gold atau 600 MiCash, Gold-unlock setelah 14 hari | F3, F4 |
+| [ ] E-D4 | **Rent-to-own %** | USULAN: tiap sewa menyumbang 20% harga ke kredit permanen | F3 |
+| [ ] E-D5 | **Mata uang Squad Shop**: "Squad Cred" (docs/90) vs "Contribution/treasury" (docs/24 §7) | Usul: Squad Cred (tak bisa ditarik jadi Gold) | F9 |
+| [ ] E-D6 | **Shard gacha ditukar apa** (docs/15 §12 #2) + rate & pity | Usul: toko shard pilih-item; pity keras 80, lunak 60 | F10 |
+| [ ] E-D7 | **Dye** (decision-log 2026-10-24 masih "usulan") | konfirmasi ya/tidak untuk MVP | F2 |
+| [ ] E-D8 | **Skema Mail** (docs hanya fitur, tanpa field) | setujui USULAN di F5 | F5 |
+| [ ] E-D9 | Nama `Loadout.squad` (3 hero) bentrok dgn "Squad" (guild) | Usul rename → `Loadout.heroDeck` | F4 |
+| [ ] E-D10 | Jual-balik item ke sistem (docs/15 §12 #1) | Usul: tidak untuk MVP | F3 |
+
+> Begitu diputus → catat di `docs/90-decision-log.md` (aturan BOARD: keputusan sah hanya bila tercatat).
+
+---
+
+## F1 — FONDASI EKONOMI: Wallet + Ledger + reward match
+🔗 docs/15 §2, §11 · docs/09 §6 · docs/01 Ekonomi · docs/24 §2/§10a
+
+**Backend**
+- [ ] Entity `Wallet { PlayerId PK, Gold int, Ticket int, MiCash int, UpdatedAt }` (+ dibuat otomatis untuk pemain lama via backfill)
+- [ ] Entity `LedgerEntry { Id, PlayerId, Currency(Gold|Ticket|MiCash), Delta, BalanceAfter, Reason, RefId, IdempotencyKey UNIQUE, CreatedAt }`
+- [ ] `WalletService.ApplyAsync(playerId, currency, delta, reason, refId, idemKey)` — satu transaksi DB, tolak saldo minus, idempotent (key sama → hasil lama)
+- [ ] Migrasi `AddWalletLedger`
+- [ ] `GET /api/me/wallet` → `{gold,ticket,micash}`; `GET /api/me/ledger?limit=` (riwayat transaksi)
+- [ ] Reward Gold per match di `MatchService` finalisasi (angka E-D2, idemKey = `match:{gameId}:{playerId}`), Disputed/practice = 0
+- [ ] Batas Gold harian dari match (anti-farm)
+- [ ] Push SignalR `wallet` ke grup `user:{id}` saat saldo berubah
+- [ ] Admin: `POST /api/admin/wallet/grant` (audit, untuk tes & kompensasi)
+- [ ] Tes: idempotensi, saldo minus ditolak, reward match sekali, batas harian
+
+**Klien**
+- [ ] `NexusBackend.GetWalletAsync()` + handler push `wallet`
+- [ ] Top bar `gold-val/ticket-val/diamond-val` terisi data asli + ikon + tooltip (BOARD B3)
+- [ ] Fix: bar `xp-fill` top bar diisi dari `accountXp` (sekarang selalu 0%)
+- [ ] Layar hasil match: baris "+XP · +Gold"
+
+**Verifikasi:** backend tes hijau · E2E: main practice/ranked → saldo naik sesuai · screenshot top bar
+
+---
+
+## F2 — KATALOG + INVENTORY
+🔗 docs/15 §4–§7 · research/ayodance-avatar-wardrobe.md · ayodance-observasi.md §1/§C4
+
+**Backend (katalog = data server, bukan hardcode)**
+- [ ] `CosmeticDef { ItemId int, AssetKey, Slot, OccupiesSlots[], BodyType M|F|Unisex, Dyeable, DyeZones, Rarity, Giftable, Tradable=false, EffectRef }`
+  - Slot MVP (subset 13): Hair, Face, Top, Bottom, Shoes, Set, Back, HeadAcc, Badge, Aura (sisanya Fase 3+)
+- [ ] `HeroDef { HeroId, Name, Archetype, PriceGold?, PriceMiCash?, GoldUnlockAfterDays, RotationFree, ReleaseSeason }` (seed TITAN-01, PULSE-X)
+- [ ] `GearDef { GearId, HeroId, Slot(Weapon|Armor|Helmet|Trinket), SkillStateId, PriceGold, PriceMiCash }` (gear = skill, bukan stat)
+- [ ] `PlayerCosmetic { PlayerId, ItemId, AcquiredAt, ExpiresAt?, DyeState, RentToOwnProgress, Equipped }`
+- [ ] `PlayerHero { PlayerId, HeroId, AcquiredAt, Source(Gold|MiCash|Event|Rotation|Starter), MasteryLevel, MasteryXp }`
+- [ ] `PlayerGear { PlayerId, GearId, AcquiredAt, Source }`
+- [ ] Starter grant: pemain baru/lama dapat 2 hero awal + gear default + set kosmetik default (idempotent)
+- [ ] Seed katalog dari file JSON data server (`backend/.../Data/catalog/*.json`), versi + hash
+- [ ] `GET /api/catalog` (cache, ETag) · `GET /api/me/inventory` · `POST /api/me/equip` (validasi slot & Set mengunci Top+Bottom)
+- [ ] Job kedaluwarsa: sewa habis → `Equipped=false` (tidak dihapus); habis di tengah match tetap sampai match selesai
+- [ ] Tes: equip/unequip, aturan Set, item kedaluwarsa
+
+**Klien**
+- [ ] Halaman **INVENTORY** (ganti SEGERA): tab Kosmetik / Hero / Gear, grid item + filter slot, badge sisa durasi, tombol PAKAI/LEPAS
+- [ ] Preview avatar di Inventory (pakai avatar placeholder sampai aset 3D siap — catat keterbatasan)
+- [ ] Hapus `nav-inventory` dari SoonButtons
+
+**Verifikasi:** tes backend · screenshot Inventory isi starter · equip tersimpan setelah login ulang
+
+---
+
+## F3 — SHOP + SKEMA BELI
+🔗 docs/15 §6.2, §8 · docs/18 §10.4 · ayodance-ringkasan-temuan.md §4 · ayodance-social-lobby-rhythm.md §F
+
+**Backend**
+- [ ] `ShopListing { ListingId, ItemRef(type: cosmetic|hero|gear|ticketBundle, id), Prices[PriceOption], Category(Featured|Daily|Hero|Gear|Cosmetic|Bundle), Rotation(Permanent|Daily|Weekly|Seasonal), Until?, Giftable, Active }`
+- [ ] `PriceOption { Currency(Gold|MiCash), Duration(D7|D30|Permanent), Amount, RentToOwnCredit }`
+- [ ] `GET /api/shop` (listing aktif + harga + status sudah-punya)
+- [ ] `POST /api/shop/buy { listingId, optionIndex, idempotencyKey, giftTargetId? }` → cek saldo → ledger debit → grant item (durasi/perpanjang) → catat `Purchase`
+- [ ] Entity `Purchase { Id, PlayerId, ListingId, Option, Price, Currency, GiftTo?, CreatedAt, IdempotencyKey UNIQUE }`
+- [ ] Sewa ulang item sama = **perpanjang** `ExpiresAt`; rent-to-own: kredit menumpuk → otomatis permanen saat penuh
+- [ ] Rotasi harian ("OneDayMarket") dihitung server (seed deterministik per tanggal)
+- [ ] Hadiah: hanya item `Giftable` (MiCash) → masuk Mail/PresentBox penerima (butuh F5; sebelum F5 → nonaktif)
+- [ ] Tes: saldo kurang ditolak, klik ganda = 1 transaksi, perpanjang sewa, rent-to-own jadi permanen, item hero sudah dimiliki ditolak
+
+**Klien**
+- [ ] Halaman **SHOP**: tab Featured / Harian / Hero / Kosmetik / Bundle, kartu harga Gold vs MiCash, pilih durasi 7h/30h/Permanen
+- [ ] Preview sebelum beli (fitting room ringan), dialog konfirmasi + saldo sesudah beli
+- [ ] Guard klik ganda (Q94) + pesan saldo kurang yang jelas
+- [ ] Hapus `nav-shop` dari SoonButtons
+
+**Verifikasi:** tes backend · E2E beli dengan saldo grant admin → inventory bertambah, saldo turun, ledger tercatat
+
+---
+
+## F4 — HERO DECK + LOADOUT
+🔗 docs/15 §4, §7 · docs/17 §2-§3 · docs/08 §6 · BOARD NX-IN-LOBBY #2
+
+**Backend**
+- [ ] `Loadout { PlayerId, Avatar{slot:itemId}, HeroDeck[heroId×3] (MVP 2), GearPerHero{heroId:{Weapon,Armor,Helmet,Trinket}} }` (nama per E-D9)
+- [ ] `GET/PUT /api/me/loadout` — validasi kepemilikan / rotasi gratis / sewa aktif
+- [ ] Rotasi hero gratis mingguan (`RotationFree`), Ranked wajib milik-atau-rotasi
+- [ ] Validasi loadout saat lock pra-match (matchmaking join menolak hero tak dimiliki)
+- [ ] Mastery: `MasteryXp` naik dari `MatchPlayerHero.PlayTicks`; level hanya buka kosmetik (daftar hadiah = ❓ docs/15 §12 #3)
+
+**Klien**
+- [ ] **Hero Deck** dari data `/catalog` + `/me/inventory` (ganti 2 kartu hardcode): milik / terkunci (harga) / rotasi gratis, filter arketipe berfungsi
+- [ ] Detail hero: stat (defenseMult/weight/moveSpeed/dashSpeed), gear 4 slot, mastery bar, tombol BELI → Shop
+- [ ] Susun deck (2–3 hero) + pilih gear per hero → simpan loadout
+- [ ] Sim memakai hero dari loadout (bukan hardcode 0/1) — ⚠️ cek SimVersion bila input sim berubah
+
+**Verifikasi:** E2E: hero tak dimiliki tak bisa dipakai ranked · screenshot Hero Deck
+
+---
+
+## F5 — MAIL / PRESENTBOX (kotak surat)
+🔗 docs/31 "FASE 5 — MAIL" · docs/15 §8 PresentBox · BOARD NX-26 · (skema = **USULAN**, butuh E-D8)
+
+**Backend**
+- [ ] `Mail { Id, PlayerId, Kind(System|Gift|Reward|Compensation|Notice), Title, Body, FromPlayerId?, Attachments json[{type: currency|item, id/currency, amount, duration}], CreatedAt, ExpiresAt, ReadAt?, ClaimedAt?, Deleted }`
+- [ ] `GET /api/me/mail` (+ jumlah belum dibaca) · `POST /api/mail/{id}/read` · `POST /api/mail/{id}/claim` (idempotent → WalletService/grant) · `POST /api/mail/claim-all` · `DELETE /api/mail/{id}` (tak bisa hapus bila lampiran belum diklaim)
+- [ ] Admin: `POST /api/admin/mail` (ke satu pemain / semua — broadcast via job) + audit
+- [ ] Hadiah dari Shop (F3) masuk ke sini; reward event/kompensasi juga lewat sini
+- [ ] Push SignalR `mail` → badge amplop real-time
+- [ ] Tes: klaim sekali, kedaluwarsa, broadcast
+
+**Klien**
+- [ ] Ikon amplop top bar + badge jumlah belum dibaca (hapus `mail` dari SoonButtons)
+- [ ] Panel Mail: daftar (belum dibaca tebal), detail, KLAIM / KLAIM SEMUA / HAPUS, lampiran ber-ikon
+- [ ] (opsional) gabung notifikasi undangan teman/squad yang sudah ada ke tab "Notifikasi"
+
+**Verifikasi:** E2E admin kirim mail ber-Gold → badge muncul → klaim → saldo naik sekali
+
+---
+
+## F6 — QUEST + LOGIN HARIAN
+🔗 docs/15 §10 · docs/16 §2 (check-in squad) · ayodance-observasi.md D#4 (attendance)
+
+**Backend**
+- [ ] `QuestDef { QuestId, Type(Daily|Weekly|Season|Event|Achievement), Metric(PlayMatches|WinMatches|DealDamage|UseHero|KoCount|...), Target, Params(heroId/mode), Rewards json, ResetCycle, Prereq?, Active }` (data server)
+- [ ] `PlayerQuest { PlayerId, QuestId, CycleId, Progress, State(Active|Completed|Claimed) }`
+- [ ] Progres dari hasil match **server-side** (hook di finalisasi MatchService, bukan laporan klien); Disputed tidak dihitung
+- [ ] Reset harian/mingguan berdasarkan CycleId (zona waktu server WIB)
+- [ ] `GET /api/me/quests` · `POST /api/quests/{id}/claim` (idempotent)
+- [ ] **Login harian** 7 hari: `PlayerAttendance { PlayerId, Streak, LastClaimDate }` + `POST /api/me/attendance/claim`; hadiah Gold + sewa kosmetik (permanen hanya event besar)
+- [ ] Achievement → isi tab "Pencapaian" profil (docs/28) — opsional tahap ini
+- [ ] **Quest squad**: beri satuan reward (Gold/Squad Cred per E-D5) + endpoint klaim milestone
+- [ ] Tes: progres dari match, reset siklus, klaim sekali
+
+**Klien**
+- [ ] Halaman **QUEST**: tab Harian / Mingguan / Pencapaian, bar progres, KLAIM, timer reset
+- [ ] Popup login harian saat masuk lobby (sekali per hari)
+- [ ] Panel notifikasi quest di lobby (docs/27 §1, sembunyi bila kosong)
+- [ ] Hapus `nav-quest` dari SoonButtons
+
+**Verifikasi:** E2E main practice → tidak hitung (bila aturan) / ranked → progres naik · klaim → saldo
+
+---
+
+## F7 — EVENT + PENGUMUMAN (live-ops)
+🔗 docs/90 2026-10-24 "event shell generik + modul per event" · docs/01/11 §17 live-ops · ayodance-social-lobby-rhythm.md §A/§F
+
+**Backend**
+- [ ] `EventDef { EventId, Kind(DoubleGold|DoubleXp|LoginEvent|QuestEvent|Banner), Title, Body, BannerKey, StartsAt, EndsAt, Params json, Active }` — shell generik, modul per kind
+- [ ] Modifier aktif dibaca MatchService (mis. Gold ×2 saat DoubleGold)
+- [ ] Quest bertipe Event (pakai F6) + hadiah via Mail (F5)
+- [ ] `GET /api/events` (aktif + akan datang)
+- [ ] Pengumuman: sudah ✅ — tambah admin endpoint daftar/ubah + (nanti) UI admin (NX-R1)
+
+**Klien**
+- [ ] Halaman **EVENT**: banner carousel, detail, timer sisa, quest event, tombol menuju mode/Shop
+- [ ] Panel pengumuman lobby: tag EVENT klik → buka Event
+- [ ] Hapus `nav-event` dari SoonButtons
+
+**Verifikasi:** admin buat DoubleGold 1 jam → match memberi Gold ×2 → berakhir otomatis
+
+---
+
+## F8 — STREET ROOM (room browser)
+🔗 docs/24 §10a (T3-5, K-13: 1v1–3v3, tanpa MMR) · docs/14 §4b label schema · research/photon-backend-analysis.md §2B · BOARD NX-28
+
+**Backend**
+- [ ] Perluas `Room`: `Name, IsPublic, PasswordHash?, Size(1v1|2v2|3v3), State(waiting|starting|in_battle), Region`
+- [ ] `GET /api/rooms/browse?mode=&size=&hasSlot=` · `POST /api/rooms/{id}/join {password?}` · random-join
+- [ ] Reward Street = XP + Gold (rate-limit + anti-AFK, E-D2), tanpa rating
+- [ ] Tes: browse, password salah ditolak, room penuh
+
+**Klien**
+- [ ] Layar **STREET ROOM**: daftar room (nama, mode, slot, kunci), filter, BUAT ROOM (nama/ukuran/password), MASUK, ACAK
+- [ ] Hapus `btn-street` dari SoonButtons
+- ⚠️ Pertandingan N-manusia butuh **T-09 / R-3** (Photon multi-klien) — UI browse+kumpul bisa duluan, START menunggu R-3
+
+**Verifikasi:** 2 akun: A buat room publik → B lihat di daftar & masuk
+
+---
+
+## F9 — PLAZA + SQUAD HQ (ruang sosial)
+🔗 docs/01 · docs/14 §4a · docs/11 §3 · docs/12 v2 · docs/16 §2 · docs/24 §2/§7 · HANDOFF §6 "Plaza 1 distrik + chat + emote"
+
+> Fase terbesar (butuh ruang 3D jaringan 30–60 pemain). Arsitektur realtime = SignalR (D18) untuk chat/presence; posisi avatar butuh keputusan (Photon room ringan vs SignalR) **❓ E-D11**.
+
+**Plaza MVP**
+- [ ] ❓ E-D11 jaringan Plaza (usul: Photon Realtime room non-Quantum, 30 pemain/instance, shard otomatis)
+- [ ] Scene Plaza 1 distrik (placeholder art), gerak avatar + nama + emote, chat AoI/lobby
+- [ ] Gerbang: Battle / Shop / Squad HQ / Street (shortcut ke layar yang ada)
+- [ ] Hapus `btn-plaza` dari SoonButtons
+
+**Squad HQ MVP**
+- [ ] `SquadHQ { SquadId, LayoutId, Furniture json[{itemId,pos,rot}], Trophies[] }`
+- [ ] Check-in harian squad (poin kontribusi + Gold kecil, docs/16 §2)
+- [ ] **Squad Shop**: perabot + kosmetik emblem (zero-stat), mata uang per E-D5
+- [ ] Layar HQ (2D dulu: papan anggota online, check-in, toko, trofi) → 3D menyusul
+- [ ] Hapus `btn-hq` dari SoonButtons
+
+---
+
+## F10 — GACHA + TICKET
+🔗 docs/15 §9 · docs/04 §C #8 · ayodance-observasi.md §6/§B · backlog-riset-logic.md §11 (regulasi ⬜)
+
+- [ ] ❓ riset regulasi singkat (IGRS/PSE, wajib tampilkan peluang) sebelum rilis
+- [ ] `GachaBanner { BannerId, Name, CostCurrency(Ticket|MiCash), CostPerPull, Pool[{itemId,rarity,weight}], Pity{HardAt,SoftFrom}, DupeToShard, RatesPublished=true, StartsAt, EndsAt }`
+- [ ] `PlayerGachaState { PlayerId, BannerId, PullsSinceRare }` · roll **di server** (RNG server, log tiap pull)
+- [ ] `POST /api/gacha/{banner}/pull {count:1|10, idempotencyKey}` · duplikat → Shard · toko Shard (E-D6)
+- [ ] Sumber Ticket: quest/event/login (F6/F7)
+- [ ] Broadcast `/b` saat dapat item langka (docs/90 2026-10-26)
+- [ ] UI: banner, tabel peluang (wajib), penghitung pity, animasi buka, riwayat pull
+- ❌ Ditolak: slot machine, upgrade berbayar (Lumi), booster EXP/Gold berbayar
+
+---
+
+## F11 — TOP-UP MICASH (uang asli) — fase akhir/rilis
+🔗 docs/18 §8.2 #7 · docs/91 #8 · kebutuhan-lostsaga-ayodance.md §C
+
+- [ ] ❓ pilih gateway (Midtrans / Xendit / Mayar) + voucher
+- [ ] `TopUpProduct { ProductId, MiCash, BonusMiCash, PriceIdr, Active }` · `PaymentOrder { OrderId, PlayerId, ProductId, Amount, Status(Pending|Paid|Failed|Expired|Refunded), GatewayRef, CreatedAt, PaidAt }`
+- [ ] Webhook gateway terverifikasi tanda tangan → `WalletService` (idemKey = orderId)
+- [ ] Halaman top-up (tombol `+` di top bar dimunculkan) · riwayat pembelian
+- [ ] Abstraksi pembayaran: web top-up sekarang, IAP mobile nanti tanpa ubah wallet
+
+---
+
+## F12 — ADMIN & OPERASI (paralel, dibutuhkan F1–F11)
+🔗 BOARD NX-R1/NX-R3 · docs/91 #10
+
+- [ ] Role admin (ganti `X-Admin-Secret`) + audit log umum (`AdminAudit {who, action, target, payload, at}`)
+- [ ] Endpoint admin: grant wallet/item, kirim mail, atur listing/rotasi shop, buat event, CRUD pengumuman
+- [ ] Panel admin sederhana (web atau GM Lounge dev build — komentar `BottomNav.uxml` sudah menyebut)
+- [ ] Rate-limit endpoint ekonomi (buy/claim/pull) per pemain
+
+---
+
+## URUTAN KERJA (rekomendasi)
+
+```
+F0 keputusan → F1 Wallet → F2 Katalog/Inventory → F3 Shop → F5 Mail → F6 Quest/Login
+             → F4 Hero Deck → F7 Event → F8 Street Room (butuh T-09 utk START) → F10 Gacha
+             → F9 Plaza/HQ (besar) → F11 Top-up (rilis)          F12 admin: paralel sejak F1
+```
+
+Setiap fase: backend + migrasi + tes → redeploy Docker → klien + E2E PlayMode → screenshot → centang + commit → lapor.
+
+## DI LUAR TAHAP INI (tercatat, tidak dikerjakan sekarang)
+Battle pass (Fase 3, butuh Quest Season) · Survival (K-12) · Faction War / Nexus Cup 5v5 · Squad War (K-09) · Relic ·
+Mentor · Couple (18+) · Mount/Mount Racing · Mini-game (RPS/Piano) · Dye lanjutan · aset 3D kosmetik (fase modeling).
