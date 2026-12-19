@@ -398,3 +398,4 @@ lawan. Hasil practice **tidak dilaporkan** (guard `_matchMode=="practice"` di `U
 balik menu, rating tak berubah). File: `NexusGame.cs` (+UiPractice/Practice/StartPracticeAsync/guard),
 `NexusLobbyController.cs` (+mode). Pola disalin dari alur online + `QuantumRunnerLocalDebug` (proven).
 Hanya recompile — tak ada `.qtn` berubah. **Menunggu tes editor.**
+| 2026-12-19 | **Ekonomi F0 (docs/37):** E-D1 mata uang premium tampil **"Diamond"** di UI, field DB tetap `micash`. E-D2 Gold/match: **Ranked menang 60 / kalah 30; Battle & Street menang 40 / kalah 20; Practice 0; TANPA batas harian**. E-D3 harga: sewa **7 hari 1.500 Gold / 30 hari 5.000 Gold / permanen 300 Diamond**; hero **12.000 Gold atau 600 Diamond**, Gold-unlock 14 hari. Sistem sewa **7 hari, 30 hari, permanen**. E-D8 skema Mail = usulan Claude (docs/37 F5) disetujui | Disepakati (user) |

@@ -32,14 +32,14 @@ Legend: `[ ]` belum · `[~]` sebagian · `[x]` selesai · **❓** keputusan user
 
 | # | Keputusan | Pilihan / usul | Menghambat |
 |---|---|---|---|
-| [ ] E-D1 | **Nama mata uang premium**: docs/15 + decision-log = **MiCash**; UI lobby (docs/27 §5) = **Diamond** (juga nama tier lama) | Usul: tampilkan **"Diamond"** di UI (familiar pemain ML), field DB tetap `micash` — atau ganti label UI jadi MiCash | F1 |
-| [ ] E-D2 | **Gold per match** (docs kosong) | USULAN: Ranked menang 60 / kalah 30 / seri 40; Battle/Street menang 40 / kalah 20; Practice 0; batas harian 600 Gold dari match (anti-farm, docs/24 §10a "rate-limit") | F1 |
-| [ ] E-D3 | **Harga awal** (docs/91 #4 terbuka; acuan OBSERVED AyoDance ÷ skala) | USULAN: sewa 7h 1.500 Gold / 30h 5.000 Gold / permanen 300 MiCash; hero 12.000 Gold atau 600 MiCash, Gold-unlock setelah 14 hari | F3, F4 |
+| [x] E-D1 ✅ Diamond di UI / `micash` di DB | **Nama mata uang premium**: docs/15 + decision-log = **MiCash**; UI lobby (docs/27 §5) = **Diamond** (juga nama tier lama) | Usul: tampilkan **"Diamond"** di UI (familiar pemain ML), field DB tetap `micash` — atau ganti label UI jadi MiCash | F1 |
+| [x] E-D2 ✅ 60/30 ranked, 40/20 battle+street, practice 0, **tanpa batas harian** | **Gold per match** (docs kosong) | USULAN: Ranked menang 60 / kalah 30 / seri 40; Battle/Street menang 40 / kalah 20; Practice 0; batas harian 600 Gold dari match (anti-farm, docs/24 §10a "rate-limit") | F1 |
+| [x] E-D3 ✅ setuju; sewa 7h/30h/permanen | **Harga awal** (docs/91 #4 terbuka; acuan OBSERVED AyoDance ÷ skala) | USULAN: sewa 7h 1.500 Gold / 30h 5.000 Gold / permanen 300 MiCash; hero 12.000 Gold atau 600 MiCash, Gold-unlock setelah 14 hari | F3, F4 |
 | [ ] E-D4 | **Rent-to-own %** | USULAN: tiap sewa menyumbang 20% harga ke kredit permanen | F3 |
 | [ ] E-D5 | **Mata uang Squad Shop**: "Squad Cred" (docs/90) vs "Contribution/treasury" (docs/24 §7) | Usul: Squad Cred (tak bisa ditarik jadi Gold) | F9 |
 | [ ] E-D6 | **Shard gacha ditukar apa** (docs/15 §12 #2) + rate & pity | Usul: toko shard pilih-item; pity keras 80, lunak 60 | F10 |
 | [ ] E-D7 | **Dye** (decision-log 2026-10-24 masih "usulan") | konfirmasi ya/tidak untuk MVP | F2 |
-| [ ] E-D8 | **Skema Mail** (docs hanya fitur, tanpa field) | setujui USULAN di F5 | F5 |
+| [x] E-D8 ✅ usulan F5 disetujui | **Skema Mail** (docs hanya fitur, tanpa field) | setujui USULAN di F5 | F5 |
 | [ ] E-D9 | Nama `Loadout.squad` (3 hero) bentrok dgn "Squad" (guild) | Usul rename → `Loadout.heroDeck` | F4 |
 | [ ] E-D10 | Jual-balik item ke sistem (docs/15 §12 #1) | Usul: tidak untuk MVP | F3 |
 
@@ -57,7 +57,7 @@ Legend: `[ ]` belum · `[~]` sebagian · `[x]` selesai · **❓** keputusan user
 - [ ] Migrasi `AddWalletLedger`
 - [ ] `GET /api/me/wallet` → `{gold,ticket,micash}`; `GET /api/me/ledger?limit=` (riwayat transaksi)
 - [ ] Reward Gold per match di `MatchService` finalisasi (angka E-D2, idemKey = `match:{gameId}:{playerId}`), Disputed/practice = 0
-- [ ] Batas Gold harian dari match (anti-farm)
+- ~~Batas Gold harian~~ — DIBATALKAN (E-D2: tanpa batas)
 - [ ] Push SignalR `wallet` ke grup `user:{id}` saat saldo berubah
 - [ ] Admin: `POST /api/admin/wallet/grant` (audit, untuk tes & kompensasi)
 - [ ] Tes: idempotensi, saldo minus ditolak, reward match sekali, batas harian
