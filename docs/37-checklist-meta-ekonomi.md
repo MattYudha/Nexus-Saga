@@ -121,7 +121,7 @@ Legend: `[ ]` belum · `[~]` sebagian · `[x]` selesai · **❓** keputusan user
 - [x] Guard klik ganda (Q94) + pesan saldo kurang yang jelas
 - [x] Hapus `nav-shop` dari SoonButtons
 
-**✅ BACKEND + KLIEN SELESAI 2026-12-21 (photon-backend `a4e586d`):** 159/159 hijau (4 tes shop: rotasi harian, sewa 7h + klik ganda = 1 tagihan, perpanjang 7+7=14h, saldo kurang, permanen Diamond, item/hero dimiliki 409, hadiah ditolak) · live: 12 listing, 4 Harian, saldo kurang & hero dimiliki ditolak · klien compile 0 err. ⏳ **Screenshot play-mode SHOP belum** — terhalang `NexusLobbyController` dinonaktifkan di scene (perubahan belum di-commit dari sesi lain) + Unity MCP terputus.
+**✅ BACKEND + KLIEN SELESAI 2026-12-21 (photon-backend `a4e586d`):** 159/159 hijau (4 tes shop: rotasi harian, sewa 7h + klik ganda = 1 tagihan, perpanjang 7+7=14h, saldo kurang, permanen Diamond, item/hero dimiliki 409, hadiah ditolak) · live: 12 listing, 4 Harian, saldo kurang & hero dimiliki ditolak · klien compile 0 err. **Unity play-mode ✅ 2026-12-21:** tab Unggulan/Hero tampil, wallet header benar · dialog saldo kurang ("Saldo Gold: 40 -> kurang 1.460", BELI nonaktif) · beli Set Vanguard 7 Hari dgn Gold uji sementara → klik BELI 2× = 1 Purchase + 1 debit -1500 · kartu jadi "Disewa · sisa 6h 23j" + PERPANJANG · hero DIMILIKI. Data uji dihapus (wallet kembali 40). Catatan: `NexusLobbyController` di scene `NexusOnline.unity` masih nonaktif (perubahan belum di-commit, asal tak diketahui) — saat uji diaktifkan runtime saja.
 **Verifikasi (rencana awal):** tes backend · E2E beli dengan saldo grant admin → inventory bertambah, saldo turun, ledger tercatat
 
 ---
