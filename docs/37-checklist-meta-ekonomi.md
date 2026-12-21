@@ -105,23 +105,24 @@ Legend: `[ ]` belum · `[~]` sebagian · `[x]` selesai · **❓** keputusan user
 🔗 docs/15 §6.2, §8 · docs/18 §10.4 · ayodance-ringkasan-temuan.md §4 · ayodance-social-lobby-rhythm.md §F
 
 **Backend**
-- [ ] `ShopListing { ListingId, ItemRef(type: cosmetic|hero|gear|ticketBundle, id), Prices[PriceOption], Category(Featured|Daily|Hero|Gear|Cosmetic|Bundle), Rotation(Permanent|Daily|Weekly|Seasonal), Until?, Giftable, Active }`
-- [ ] `PriceOption { Currency(Gold|MiCash), Duration(D7|D30|Permanent), Amount, RentToOwnCredit }`
-- [ ] `GET /api/shop` (listing aktif + harga + status sudah-punya)
-- [ ] `POST /api/shop/buy { listingId, optionIndex, idempotencyKey, giftTargetId? }` → cek saldo → ledger debit → grant item (durasi/perpanjang) → catat `Purchase`
-- [ ] Entity `Purchase { Id, PlayerId, ListingId, Option, Price, Currency, GiftTo?, CreatedAt, IdempotencyKey UNIQUE }`
-- [ ] Sewa ulang item sama = **perpanjang** `ExpiresAt`; rent-to-own: kredit menumpuk → otomatis permanen saat penuh
-- [ ] Rotasi harian ("OneDayMarket") dihitung server (seed deterministik per tanggal)
-- [ ] Hadiah: hanya item `Giftable` (MiCash) → masuk Mail/PresentBox penerima (butuh F5; sebelum F5 → nonaktif)
-- [ ] Tes: saldo kurang ditolak, klik ganda = 1 transaksi, perpanjang sewa, rent-to-own jadi permanen, item hero sudah dimiliki ditolak
+- [~] `ShopListing { ListingId, ItemRef(type: cosmetic|hero|gear|ticketBundle, id), Prices[PriceOption], Category(Featured|Daily|Hero|Gear|Cosmetic|Bundle), Rotation(Permanent|Daily|Weekly|Seasonal), Until?, Giftable, Active }` — ✅ diturunkan dari katalog (tanpa tabel); ⏳ Until/Seasonal/Bundle/ticketBundle belum ada datanya
+- [x] `PriceOption { Currency(Gold|MiCash), Duration(D7|D30|Permanent), Amount, RentToOwnCredit }`
+- [x] `GET /api/shop` (listing aktif + harga + status sudah-punya)
+- [x] `POST /api/shop/buy { listingId, optionIndex, idempotencyKey, giftTargetId? }` → cek saldo → ledger debit → grant item (durasi/perpanjang) → catat `Purchase`
+- [x] Entity `Purchase { Id, PlayerId, ListingId, Option, Price, Currency, GiftTo?, CreatedAt, IdempotencyKey UNIQUE }`
+- [~] Sewa ulang item sama = **perpanjang** `ExpiresAt` ✅; rent-to-own: mekanisme ✅ (persen per sewa, ≥100 → permanen) tapi kredit di data = 0 sampai **E-D4** diputus
+- [x] Rotasi harian ("OneDayMarket") dihitung server (seed deterministik per tanggal)
+- [~] Hadiah: hanya item `Giftable` (MiCash) → masuk Mail/PresentBox penerima (butuh F5; sebelum F5 → nonaktif) — ✅ ditolak `gift_disabled` sampai F5
+- [x] Tes: saldo kurang ditolak, klik ganda = 1 transaksi, perpanjang sewa, rent-to-own jadi permanen, item hero sudah dimiliki ditolak
 
 **Klien**
-- [ ] Halaman **SHOP**: tab Featured / Harian / Hero / Kosmetik / Bundle, kartu harga Gold vs MiCash, pilih durasi 7h/30h/Permanen
-- [ ] Preview sebelum beli (fitting room ringan), dialog konfirmasi + saldo sesudah beli
-- [ ] Guard klik ganda (Q94) + pesan saldo kurang yang jelas
-- [ ] Hapus `nav-shop` dari SoonButtons
+- [x] Halaman **SHOP**: tab Featured / Harian / Hero / Kosmetik / Bundle, kartu harga Gold vs MiCash, pilih durasi 7h/30h/Permanen
+- [~] Dialog konfirmasi + saldo sesudah beli ✅; preview/fitting room ⏳ menunggu aset 3D
+- [x] Guard klik ganda (Q94) + pesan saldo kurang yang jelas
+- [x] Hapus `nav-shop` dari SoonButtons
 
-**Verifikasi:** tes backend · E2E beli dengan saldo grant admin → inventory bertambah, saldo turun, ledger tercatat
+**✅ BACKEND + KLIEN SELESAI 2026-12-21 (photon-backend `a4e586d`):** 159/159 hijau (4 tes shop: rotasi harian, sewa 7h + klik ganda = 1 tagihan, perpanjang 7+7=14h, saldo kurang, permanen Diamond, item/hero dimiliki 409, hadiah ditolak) · live: 12 listing, 4 Harian, saldo kurang & hero dimiliki ditolak · klien compile 0 err. ⏳ **Screenshot play-mode SHOP belum** — terhalang `NexusLobbyController` dinonaktifkan di scene (perubahan belum di-commit dari sesi lain) + Unity MCP terputus.
+**Verifikasi (rencana awal):** tes backend · E2E beli dengan saldo grant admin → inventory bertambah, saldo turun, ledger tercatat
 
 ---
 
