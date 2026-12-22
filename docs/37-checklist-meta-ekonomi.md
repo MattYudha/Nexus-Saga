@@ -40,7 +40,7 @@ Legend: `[ ]` belum · `[~]` sebagian · `[x]` selesai · **❓** keputusan user
 | [ ] E-D6 | **Shard gacha ditukar apa** (docs/15 §12 #2) + rate & pity | Usul: toko shard pilih-item; pity keras 80, lunak 60 | F10 |
 | [ ] E-D7 | **Dye** (decision-log 2026-10-24 masih "usulan") | konfirmasi ya/tidak untuk MVP | F2 |
 | [x] E-D8 ✅ usulan F5 disetujui | **Skema Mail** (docs hanya fitur, tanpa field) | setujui USULAN di F5 | F5 |
-| [ ] E-D9 | Nama `Loadout.squad` (3 hero) bentrok dgn "Squad" (guild) | Usul rename → `Loadout.heroDeck` | F4 |
+| [x] E-D9 ✅ `HeroDeck` (2026-12-22, usulan dipakai) | Nama `Loadout.squad` (3 hero) bentrok dgn "Squad" (guild) | Dipakai `Loadout.HeroDeck` | F4 |
 | [ ] E-D10 | Jual-balik item ke sistem (docs/15 §12 #1) | Usul: tidak untuk MVP | F3 |
 
 > Begitu diputus → catat di `docs/90-decision-log.md` (aturan BOARD: keputusan sah hanya bila tercatat).
@@ -130,18 +130,19 @@ Legend: `[ ]` belum · `[~]` sebagian · `[x]` selesai · **❓** keputusan user
 🔗 docs/15 §4, §7 · docs/17 §2-§3 · docs/08 §6 · BOARD NX-IN-LOBBY #2
 
 **Backend**
-- [ ] `Loadout { PlayerId, Avatar{slot:itemId}, HeroDeck[heroId×3] (MVP 2), GearPerHero{heroId:{Weapon,Armor,Helmet,Trinket}} }` (nama per E-D9)
-- [ ] `GET/PUT /api/me/loadout` — validasi kepemilikan / rotasi gratis / sewa aktif
-- [ ] Rotasi hero gratis mingguan (`RotationFree`), Ranked wajib milik-atau-rotasi
-- [ ] Validasi loadout saat lock pra-match (matchmaking join menolak hero tak dimiliki)
-- [ ] Mastery: `MasteryXp` naik dari `MatchPlayerHero.PlayTicks`; level hanya buka kosmetik (daftar hadiah = ❓ docs/15 §12 #3)
+- [x] `Loadout { PlayerId, HeroDeck[heroId] (MVP 2) }` — avatar & gear tetap di `PlayerCosmetic/PlayerGear.Equipped` (F2); nama `HeroDeck` (E-D9)
+- [x] `GET/PUT /api/me/loadout` — validasi ukuran / dobel / hero dikenal / dimiliki-atau-rotasi; deck tersimpan yang tak sah diperbaiki otomatis
+- [~] Rotasi hero gratis: flag `rotationFree` di katalog dihormati ✅; jadwal mingguan otomatis ⏳ (baru 2 hero, keduanya hero awal)
+- [x] Matchmaking join menolak deck tak lengkap (`deck_size` / `hero_locked`)
+- [x] Mastery: `MasteryXp` += PlayTicks/60 per hero dari hasil match; level = 1 + XP/1800 (maks 30) — **USULAN**, daftar hadiah level ❓ docs/15 §12 #3
 
 **Klien**
-- [ ] **Hero Deck** dari data `/catalog` + `/me/inventory` (ganti 2 kartu hardcode): milik / terkunci (harga) / rotasi gratis, filter arketipe berfungsi
-- [ ] Detail hero: stat (defenseMult/weight/moveSpeed/dashSpeed), gear 4 slot, mastery bar, tombol BELI → Shop
-- [ ] Susun deck (2–3 hero) + pilih gear per hero → simpan loadout
-- [ ] Sim memakai hero dari loadout (bukan hardcode 0/1) — ⚠️ cek SimVersion bila input sim berubah
+- [x] **Hero Collection** dari `/api/me/loadout` (2 kartu hardcode dihapus): DIMILIKI / ROTASI GRATIS / harga, mastery bar, filter arketipe berfungsi
+- [~] Detail hero: mastery, gear 4 slot (terpasang/belum), JADIKAN HERO AWAL, BELI DI SHOP ✅; stat (defenseMult/weight/moveSpeed) ⏳ belum ada di katalog
+- [x] Susun deck: strip HERO DECK (slot 1 = hero awal) + TUKAR URUTAN → simpan server; pilih gear per hero tetap di Inventory (F2)
+- [x] Layar Pilih Hero menata kartu sesuai deck (kiri = hero awal). View-only: nilai `PickHero` 1/2 tetap → sim & SimVersion TIDAK berubah
 
+**✅ BACKEND 2026-12-22 (photon-backend `13a3095`):** 166/166 hijau (3 tes loadout + mastery di MyHeroes) · migrasi AddLoadout live · live curl: deck default [0,1], simpan [1,0], dobel → 400 `deck_duplicate`. ⏳ **Klien belum ter-compile/ter-screenshot** — Unity MCP belum tersambung lagi di sesi ini dan editor belum meng-import file baru.
 **Verifikasi:** E2E: hero tak dimiliki tak bisa dipakai ranked · screenshot Hero Deck
 
 ---
