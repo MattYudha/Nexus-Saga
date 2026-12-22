@@ -35,7 +35,7 @@ Legend: `[ ]` belum · `[~]` sebagian · `[x]` selesai · **❓** keputusan user
 | [x] E-D1 ✅ Diamond di UI / `micash` di DB | **Nama mata uang premium**: docs/15 + decision-log = **MiCash**; UI lobby (docs/27 §5) = **Diamond** (juga nama tier lama) | Usul: tampilkan **"Diamond"** di UI (familiar pemain ML), field DB tetap `micash` — atau ganti label UI jadi MiCash | F1 |
 | [x] E-D2 ✅ 60/30 ranked, 40/20 battle+street, practice 0, **tanpa batas harian** | **Gold per match** (docs kosong) | USULAN: Ranked menang 60 / kalah 30 / seri 40; Battle/Street menang 40 / kalah 20; Practice 0; batas harian 600 Gold dari match (anti-farm, docs/24 §10a "rate-limit") | F1 |
 | [x] E-D3 ✅ setuju; sewa 7h/30h/permanen | **Harga awal** (docs/91 #4 terbuka; acuan OBSERVED AyoDance ÷ skala) | USULAN: sewa 7h 1.500 Gold / 30h 5.000 Gold / permanen 300 MiCash; hero 12.000 Gold atau 600 MiCash, Gold-unlock setelah 14 hari | F3, F4 |
-| [ ] E-D4 | **Rent-to-own %** | USULAN: tiap sewa menyumbang 20% harga ke kredit permanen | F3 |
+| [x] E-D4 ✅ TIDAK ada rent-to-own (2026-12-21) | **Rent-to-own %** | Diputus: sewa tetap sewa, permanen hanya opsi Permanen | F3 |
 | [ ] E-D5 | **Mata uang Squad Shop**: "Squad Cred" (docs/90) vs "Contribution/treasury" (docs/24 §7) | Usul: Squad Cred (tak bisa ditarik jadi Gold) | F9 |
 | [ ] E-D6 | **Shard gacha ditukar apa** (docs/15 §12 #2) + rate & pity | Usul: toko shard pilih-item; pity keras 80, lunak 60 | F10 |
 | [ ] E-D7 | **Dye** (decision-log 2026-10-24 masih "usulan") | konfirmasi ya/tidak untuk MVP | F2 |
@@ -110,9 +110,9 @@ Legend: `[ ]` belum · `[~]` sebagian · `[x]` selesai · **❓** keputusan user
 - [x] `GET /api/shop` (listing aktif + harga + status sudah-punya)
 - [x] `POST /api/shop/buy { listingId, optionIndex, idempotencyKey, giftTargetId? }` → cek saldo → ledger debit → grant item (durasi/perpanjang) → catat `Purchase`
 - [x] Entity `Purchase { Id, PlayerId, ListingId, Option, Price, Currency, GiftTo?, CreatedAt, IdempotencyKey UNIQUE }`
-- [~] Sewa ulang item sama = **perpanjang** `ExpiresAt` ✅; rent-to-own: mekanisme ✅ (persen per sewa, ≥100 → permanen) tapi kredit di data = 0 sampai **E-D4** diputus
+- [x] Sewa ulang item sama = **perpanjang** `ExpiresAt` ✅; rent-to-own **dihapus** (E-D4: tidak ada)
 - [x] Rotasi harian ("OneDayMarket") dihitung server (seed deterministik per tanggal)
-- [~] Hadiah: hanya item `Giftable` (MiCash) → masuk Mail/PresentBox penerima (butuh F5; sebelum F5 → nonaktif) — ✅ ditolak `gift_disabled` sampai F5
+- [x] Hadiah: hanya opsi Diamond Permanen, hanya ke teman, penerima belum punya → masuk Mail penerima (F5 `3044d88`); UI pilih teman di Shop ⏳
 - [x] Tes: saldo kurang ditolak, klik ganda = 1 transaksi, perpanjang sewa, rent-to-own jadi permanen, item hero sudah dimiliki ditolak
 
 **Klien**
@@ -150,19 +150,20 @@ Legend: `[ ]` belum · `[~]` sebagian · `[x]` selesai · **❓** keputusan user
 🔗 docs/31 "FASE 5 — MAIL" · docs/15 §8 PresentBox · BOARD NX-26 · (skema = **USULAN**, butuh E-D8)
 
 **Backend**
-- [ ] `Mail { Id, PlayerId, Kind(System|Gift|Reward|Compensation|Notice), Title, Body, FromPlayerId?, Attachments json[{type: currency|item, id/currency, amount, duration}], CreatedAt, ExpiresAt, ReadAt?, ClaimedAt?, Deleted }`
-- [ ] `GET /api/me/mail` (+ jumlah belum dibaca) · `POST /api/mail/{id}/read` · `POST /api/mail/{id}/claim` (idempotent → WalletService/grant) · `POST /api/mail/claim-all` · `DELETE /api/mail/{id}` (tak bisa hapus bila lampiran belum diklaim)
-- [ ] Admin: `POST /api/admin/mail` (ke satu pemain / semua — broadcast via job) + audit
-- [ ] Hadiah dari Shop (F3) masuk ke sini; reward event/kompensasi juga lewat sini
-- [ ] Push SignalR `mail` → badge amplop real-time
-- [ ] Tes: klaim sekali, kedaluwarsa, broadcast
+- [x] `Mail { Id, PlayerId, Kind(System|Gift|Reward|Compensation|Notice), Title, Body, FromPlayerId?, Attachments json[{type: currency|cosmetic|hero, id/currency, amount, duration}], Source(audit), CreatedAt, ExpiresAt, ReadAt?, ClaimedAt?, Deleted, Version }`
+- [x] `GET /api/me/mail` (+ jumlah belum dibaca) · `POST /api/mail/{id}/read` · `POST /api/mail/{id}/claim` (idempotent → WalletService/grant) · `POST /api/mail/claim-all` · `DELETE /api/mail/{id}` (tak bisa hapus bila lampiran belum diklaim)
+- [x] Admin: `POST /api/admin/mail` (ke satu pemain / semua — broadcast via job) + audit
+- [x] Hadiah dari Shop (F3) masuk ke sini; reward event/kompensasi juga lewat sini
+- [x] Push SignalR `mail` → badge amplop real-time (+ poll 30 dtk cadangan)
+- [x] Tes: klaim sekali, kedaluwarsa, broadcast, hapus-sebelum-klaim ditolak, hadiah Shop → Mail teman
 
 **Klien**
-- [ ] Ikon amplop top bar + badge jumlah belum dibaca (hapus `mail` dari SoonButtons)
-- [ ] Panel Mail: daftar (belum dibaca tebal), detail, KLAIM / KLAIM SEMUA / HAPUS, lampiran ber-ikon
+- [x] Ikon amplop top bar + badge jumlah belum dibaca (hapus `mail` dari SoonButtons)
+- [~] Panel Mail: daftar (belum dibaca tebal), detail, KLAIM / KLAIM SEMUA / HAPUS ✅; lampiran masih teks (ikon ⏳)
 - [ ] (opsional) gabung notifikasi undangan teman/squad yang sudah ada ke tab "Notifikasi"
 
-**Verifikasi:** E2E admin kirim mail ber-Gold → badge muncul → klaim → saldo naik sekali
+**✅ BACKEND + KLIEN 2026-12-22 (photon-backend `3044d88`):** 163/163 hijau (4 tes mail) · migrasi AddMail live · live curl: mail kompensasi 300 Gold → klaim 200, klaim ke-2 409 `claimed`, wallet 300 (sekali) · `/api/shop` giftEnabled=true · klien Mail compile 0 err (Editor.log). ⏳ Screenshot play-mode Mail menunggu Unity MCP tersambung.
+**Verifikasi (rencana awal):** E2E admin kirim mail ber-Gold → badge muncul → klaim → saldo naik sekali
 
 ---
 
