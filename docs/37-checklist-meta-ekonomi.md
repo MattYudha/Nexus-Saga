@@ -142,7 +142,7 @@ Legend: `[ ]` belum · `[~]` sebagian · `[x]` selesai · **❓** keputusan user
 - [x] Susun deck: strip HERO DECK (slot 1 = hero awal) + TUKAR URUTAN → simpan server; pilih gear per hero tetap di Inventory (F2)
 - [x] Layar Pilih Hero menata kartu sesuai deck (kiri = hero awal). View-only: nilai `PickHero` 1/2 tetap → sim & SimVersion TIDAK berubah
 
-**✅ BACKEND 2026-12-22 (photon-backend `13a3095`):** 166/166 hijau (3 tes loadout + mastery di MyHeroes) · migrasi AddLoadout live · live curl: deck default [0,1], simpan [1,0], dobel → 400 `deck_duplicate`. **Klien ✅ 2026-12-23 (`c522f46`):** compile 0 err, screenshot Hero Deck, deck berisi hero rotasi tersimpan; tombol detail yang meluber diperbaiki. Fix: starter dulu memberi gear bawaan SEMUA hero (884) → kini hanya hero milik (baris lama di DB belum dibersihkan).
+**✅ BACKEND 2026-12-22 (photon-backend `13a3095`):** 166/166 hijau (3 tes loadout + mastery di MyHeroes) · migrasi AddLoadout live · live curl: deck default [0,1], simpan [1,0], dobel → 400 `deck_duplicate`. **Klien ✅ 2026-12-23 (`c522f46`):** compile 0 err, screenshot Hero Deck, deck berisi hero rotasi tersimpan; tombol detail yang meluber diperbaiki. Keputusan user 2026-12-23: semua pemain tetap mendapat gear bawaan SEMUA hero (884); jangan dibatasi/dihapus.
 **Verifikasi:** E2E: hero tak dimiliki tak bisa dipakai ranked · screenshot Hero Deck
 
 ---
