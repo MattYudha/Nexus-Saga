@@ -132,7 +132,7 @@ Legend: `[ ]` belum · `[~]` sebagian · `[x]` selesai · **❓** keputusan user
 **Backend**
 - [x] `Loadout { PlayerId, HeroDeck[heroId] (MVP 2) }` — avatar & gear tetap di `PlayerCosmetic/PlayerGear.Equipped` (F2); nama `HeroDeck` (E-D9)
 - [x] `GET/PUT /api/me/loadout` — validasi ukuran / dobel / hero dikenal / dimiliki-atau-rotasi; deck tersimpan yang tak sah diperbaiki otomatis
-- [~] Rotasi hero gratis: flag `rotationFree` di katalog dihormati ✅; jadwal mingguan otomatis ⏳ (baru 2 hero, keduanya hero awal)
+- [x] Rotasi hero gratis: 3 hero non-awal per minggu, deterministik (`HeroRotation`, ganti Senin 05.00 WIB) + flag `rotationFree` katalog
 - [x] Matchmaking join menolak deck tak lengkap (`deck_size` / `hero_locked`)
 - [x] Mastery: `MasteryXp` += PlayTicks/60 per hero dari hasil match; level = 1 + XP/1800 (maks 30) — **USULAN**, daftar hadiah level ❓ docs/15 §12 #3
 
@@ -142,7 +142,7 @@ Legend: `[ ]` belum · `[~]` sebagian · `[x]` selesai · **❓** keputusan user
 - [x] Susun deck: strip HERO DECK (slot 1 = hero awal) + TUKAR URUTAN → simpan server; pilih gear per hero tetap di Inventory (F2)
 - [x] Layar Pilih Hero menata kartu sesuai deck (kiri = hero awal). View-only: nilai `PickHero` 1/2 tetap → sim & SimVersion TIDAK berubah
 
-**✅ BACKEND 2026-12-22 (photon-backend `13a3095`):** 166/166 hijau (3 tes loadout + mastery di MyHeroes) · migrasi AddLoadout live · live curl: deck default [0,1], simpan [1,0], dobel → 400 `deck_duplicate`. ⏳ **Klien belum ter-compile/ter-screenshot** — Unity MCP belum tersambung lagi di sesi ini dan editor belum meng-import file baru.
+**✅ BACKEND 2026-12-22 (photon-backend `13a3095`):** 166/166 hijau (3 tes loadout + mastery di MyHeroes) · migrasi AddLoadout live · live curl: deck default [0,1], simpan [1,0], dobel → 400 `deck_duplicate`. **Klien ✅ 2026-12-23 (`c522f46`):** compile 0 err, screenshot Hero Deck, deck berisi hero rotasi tersimpan; tombol detail yang meluber diperbaiki. Fix: starter dulu memberi gear bawaan SEMUA hero (884) → kini hanya hero milik (baris lama di DB belum dibersihkan).
 **Verifikasi:** E2E: hero tak dimiliki tak bisa dipakai ranked · screenshot Hero Deck
 
 ---
@@ -160,35 +160,38 @@ Legend: `[ ]` belum · `[~]` sebagian · `[x]` selesai · **❓** keputusan user
 
 **Klien**
 - [x] Ikon amplop top bar + badge jumlah belum dibaca (hapus `mail` dari SoonButtons)
-- [~] Panel Mail: daftar (belum dibaca tebal), detail, KLAIM / KLAIM SEMUA / HAPUS ✅; lampiran masih teks (ikon ⏳)
+- [x] Panel Mail: daftar (belum dibaca tebal), detail, KLAIM / KLAIM SEMUA / HAPUS ✅; lampiran ber-ikon ✅
 - [ ] (opsional) gabung notifikasi undangan teman/squad yang sudah ada ke tab "Notifikasi"
 
-**✅ BACKEND + KLIEN 2026-12-22 (photon-backend `3044d88`):** 163/163 hijau (4 tes mail) · migrasi AddMail live · live curl: mail kompensasi 300 Gold → klaim 200, klaim ke-2 409 `claimed`, wallet 300 (sekali) · `/api/shop` giftEnabled=true · klien Mail compile 0 err (Editor.log). ⏳ Screenshot play-mode Mail menunggu Unity MCP tersambung.
+**✅ BACKEND + KLIEN 2026-12-22 (photon-backend `3044d88`):** 163/163 hijau (4 tes mail) · migrasi AddMail live · live curl: mail kompensasi 300 Gold → klaim 200, klaim ke-2 409 `claimed`, wallet 300 (sekali) · `/api/shop` giftEnabled=true · klien Mail compile 0 err (Editor.log). Screenshot play-mode ✅ 2026-12-23 (klik KLAIM 2× = Gold masuk sekali).
 **Verifikasi (rencana awal):** E2E admin kirim mail ber-Gold → badge muncul → klaim → saldo naik sekali
 
 ---
 
 ## F6 — QUEST + LOGIN HARIAN
-🔗 docs/15 §10 · docs/16 §2 (check-in squad) · ayodance-observasi.md D#4 (attendance)
+🔗 docs/15 §10 · docs/16 §2 (check-in squad) · ayodance-observasi.md D#4 (attendance) · pola OBSERVED LostSaga: reset jam 05.00, misi mingguan "selesaikan N misi harian", hadiah absensi akumulatif (hanya pola; angka & teks milik Nexus)
 
 **Backend**
-- [ ] `QuestDef { QuestId, Type(Daily|Weekly|Season|Event|Achievement), Metric(PlayMatches|WinMatches|DealDamage|UseHero|KoCount|...), Target, Params(heroId/mode), Rewards json, ResetCycle, Prereq?, Active }` (data server)
-- [ ] `PlayerQuest { PlayerId, QuestId, CycleId, Progress, State(Active|Completed|Claimed) }`
-- [ ] Progres dari hasil match **server-side** (hook di finalisasi MatchService, bukan laporan klien); Disputed tidak dihitung
-- [ ] Reset harian/mingguan berdasarkan CycleId (zona waktu server WIB)
-- [ ] `GET /api/me/quests` · `POST /api/quests/{id}/claim` (idempotent)
-- [ ] **Login harian** 7 hari: `PlayerAttendance { PlayerId, Streak, LastClaimDate }` + `POST /api/me/attendance/claim`; hadiah Gold + sewa kosmetik (permanen hanya event besar)
-- [ ] Achievement → isi tab "Pencapaian" profil (docs/28) — opsional tahap ini
-- [ ] **Quest squad**: beri satuan reward (Gold/Squad Cred per E-D5) + endpoint klaim milestone
-- [ ] Tes: progres dari match, reset siklus, klaim sekali
+- [x] `QuestDef` = data server `Data/Catalog/quests.json` (Daily|Weekly|Achievement, metric, target, mode, prereq, rotate, rewards); tipe Season/Event menyusul F7/battle pass
+- [x] `PlayerQuest { PlayerId, QuestId, CycleId, ClaimedAt }` — hanya KLAIM yang disimpan; progres dihitung dari match Finished dalam siklusnya (tak bisa dobel)
+- [x] Mode dihitung: ranked/battle/street; Disputed & practice tidak
+- [x] Reset harian 05.00 WIB, mingguan Senin 05.00 WIB (`GameClock`); 2 quest tetap + 2 bergilir per hari
+- [x] `GET /api/me/quests` · `POST /api/quests/{id}/claim` (tepat sekali)
+- [x] Login harian 7 hari: `PlayerAttendance`, `POST /api/me/attendance/claim`; bolos tidak mengulang dari hari 1
+- [x] Quest pribadi squad: `POST /api/squads/quests/{id}/claim` → poin keaktifan
+- [ ] ❓ Milestone squad (100/300/600/1000): hadiah belum bisa diklaim, menunggu mata uang **E-D5**
+- [x] Tes: progres, Disputed, reset siklus, klaim sekali, absensi, quest squad, rotasi
 
 **Klien**
-- [ ] Halaman **QUEST**: tab Harian / Mingguan / Pencapaian, bar progres, KLAIM, timer reset
-- [ ] Popup login harian saat masuk lobby (sekali per hari)
-- [ ] Panel notifikasi quest di lobby (docs/27 §1, sembunyi bila kosong)
-- [ ] Hapus `nav-quest` dari SoonButtons
+- [x] Halaman QUEST: tab Harian / Mingguan / Pencapaian, bar progres, KLAIM, timer reset, strip login harian
+- [x] Popup login harian saat masuk lobby (sekali per hari)
+- [~] Notifikasi di lobby = badge jumlah siap-klaim di tombol Quest; panel terpisah belum
+- [ ] Tab "Pencapaian" di Profil (opsional; sementara ada di halaman Quest)
+- [x] Hapus `nav-quest` dari SoonButtons
 
-**Verifikasi:** E2E main practice → tidak hitung (bila aturan) / ranked → progres naik · klaim → saldo
+⚠️ **Angka hadiah quest & login = USULAN** (ubah di `quests.json`, lalu redeploy api).
+
+**✅ SELESAI 2026-12-23 (photon-backend `c522f46`):** backend 174/174 · migrasi AddQuests live · PlayMode 11/11 · play-mode akun uji: klaim ganda login/quest/mail masing-masing masuk sekali (Gold 40→90→190→250).
 
 ---
 
