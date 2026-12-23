@@ -199,18 +199,23 @@ Legend: `[ ]` belum · `[~]` sebagian · `[x]` selesai · **❓** keputusan user
 🔗 docs/90 2026-10-24 "event shell generik + modul per event" · docs/01/11 §17 live-ops · ayodance-social-lobby-rhythm.md §A/§F
 
 **Backend**
-- [ ] `EventDef { EventId, Kind(DoubleGold|DoubleXp|LoginEvent|QuestEvent|Banner), Title, Body, BannerKey, StartsAt, EndsAt, Params json, Active }` — shell generik, modul per kind
-- [ ] Modifier aktif dibaca MatchService (mis. Gold ×2 saat DoubleGold)
-- [ ] Quest bertipe Event (pakai F6) + hadiah via Mail (F5)
-- [ ] `GET /api/events` (aktif + akan datang)
-- [ ] Pengumuman: sudah ✅ — tambah admin endpoint daftar/ubah + (nanti) UI admin (NX-R1)
+- [x] `GameEvent { Kind(DoubleGold|DoubleXp|LoginEvent|QuestEvent|Banner), Title, Body, BannerKey, StartsAt, EndsAt, ParamsJson, Active }` — cangkang generik, isi per jenis = `EventParams`
+- [x] Pengali Gold/XP dibaca `MatchService` saat match selesai (default ×2, maks ×5, bisa per mode; tumpang tindih = ambil terbesar; Practice, bonus faksi, dan mastery tidak ikut)
+- [x] Quest event (metric F6, hanya match dalam jendela event) + login event; hadiah lewat Mail; klaim tepat sekali (`PlayerQuest`, CycleId = event)
+- [x] `GET /api/events` (aktif + 14 hari ke depan) · `POST /api/events/{id}/claim` · `POST /api/events/{id}/quests/{questId}/claim`
+- [x] Admin (X-Admin-Secret): `GET/POST /api/admin/events`, `PUT /api/admin/events/{id}` (matikan = `active:false`, baris tidak dihapus)
+- [x] Pengumuman: `GET /api/admin/announcements` + `PUT /api/admin/announcements/{id}`
+- [ ] UI admin (NX-R1) — nanti
 
 **Klien**
-- [ ] Halaman **EVENT**: banner carousel, detail, timer sisa, quest event, tombol menuju mode/Shop
-- [ ] Panel pengumuman lobby: tag EVENT klik → buka Event
-- [ ] Hapus `nav-event` dari SoonButtons
+- [x] Halaman **EVENT**: banner carousel, hitung mundur, login/quest event + KLAIM, tombol tujuan (mode/Shop/Quest/Mail/Hero Deck), badge siap-klaim
+- [x] Pengumuman ber-tag EVENT diklik → buka Event
+- [x] `nav-event` dihapus dari SoonButtons
+- [ ] Gambar banner khusus event (sementara: warna per jenis, atau tekstur Resources lewat `bannerKey`)
 
-**Verifikasi:** admin buat DoubleGold 1 jam → match memberi Gold ×2 → berakhir otomatis
+Contoh: `POST /api/admin/events {"kind":"DoubleGold","title":"Gold x2","endsAt":"2026-12-31T17:00:00Z","params":{"multiplier":2,"modes":["ranked"]}}`
+
+**✅ SELESAI 2026-12-23 (photon-backend `d3635ab`):** backend 182/182 · server live: match +40 → DoubleGold +80 → berakhir otomatis +40 · UI play-mode: klaim ganda quest & login = 1 surat masing-masing (Gold 450→470) · PlayMode 11 tes lama lulus (2 tes `NxAvatarRenderTests` baru gagal: bounds mesh avatar, di luar F7).
 
 ---
 
