@@ -56,7 +56,7 @@ balik 200 image/png; guest B friend A → `/me/friends` tampilkan A `avatarVer>0
 ### T-02..T-07 — REA upgrade-data patches
 Sumber tunggal: **`docs/research/rea-2026-12-07-upgrade-data.md`** (sudah berisi data konkret + mapping).
 Tiap task = tempel bagian terkait ke doc desain target (06/08/13/19/21) sesuai checklist §8 di doc itu.
-Angka tandai OBSERVED vs PROPOSED. Clean-room: hanya spesifikasi perilaku, bukan kode/aset.
+Angka tandai OBSERVED vs PROPOSED.
 
 ### T-08..T-10 — Sisa sosial
 R-4 (SignalR realtime) bisa mulai dari backend hub yang sudah ada (`e5262de`); R-3 & 2b butuh user (Photon/DLL).

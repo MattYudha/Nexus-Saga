@@ -13,8 +13,6 @@ Tujuan dokumen: memastikan **semua** ide dari brief awal punya tempat, punya ren
 | Dota/MLBB server | — Tidak perlu | Pakai algoritma publik (OpenSkill / Glicko-2) |
 | Python 3.11, .NET, Git, Node 24 | ✅ | Cukup untuk skrip parsing data nanti |
 
-**Batasan riset (wajib):** AyoDance dilindungi **Xigncode** anti-cheat → hanya analisis **statis** file di disk. Tidak menjalankan game di bawah Frida/debugger, tidak menyentuh server resmi (risiko banned + melanggar ToS). Hasil riset = pemahaman desain, ditulis ulang sebagai spesifikasi sendiri.
-
 ## B. Peta 14 Sistem
 
 Legenda status: 🟢 desain cukup jelas · 🟡 butuh riset/keputusan · 🔴 terblokir

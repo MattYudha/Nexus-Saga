@@ -42,8 +42,6 @@ REA kuat untuk biner, .NET, arsip standar, SQLite. Untuk format **khusus game** 
 2. **Unity Mono** (`*_Data\Managed\Assembly-CSharp.dll` ada) → REA `inspect_managed_artifact` langsung jalan **tanpa Ghidra**.
 3. **Unity IL2CPP** (ada `GameAssembly.dll` + `global-metadata.dat`) → butuh Cpp2IL/Il2CppDumper dulu.
 4. **Native C++** (LostSaga, AyoDance) → butuh Ghidra; paling lama.
-5. **Hindari** menjalankan/attach game ber-anti-cheat kernel (Vanguard, EAC, BattlEye, Xigncode, nProtect). Analisis file di disk saja.
-6. **Jangan pakai source code bocoran / private server** (melanggar hak cipta dan mencemari kode kita).
 
 ## D. Target riset per sistem
 

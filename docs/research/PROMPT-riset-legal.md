@@ -26,16 +26,6 @@ Tanpa label = tulis "unverified". Jangan pernah mengarang nomor baris/URL.
 3. **Pengamatan gameplay sendiri** (main game publik lalu catat; tidak menempelkan debugger).
 4. **Aset berlisensi** untuk prototipe: Asset Store, Mixamo, Kenney/Quaternius/Poly Haven (CC0), sound library.
 
-**Sumber yang DILARANG (jangan dikerjakan, jangan disarankan sebagai langkah).**
-Mengekstrak model/tekstur/audio/animasi/map dari client komersial (LostSaga, AyoDance, Dota 2, game apa pun);
-membongkar packer/anti-cheat (Xigncode, VAC, EAC, BattlEye); memakai source bocor; menyalin teks wiki
-kata-per-kata. Kalau sebuah kebutuhan **hanya** bisa dijawab dengan cara itu: **ganti** dengan sumber legal,
-atau tulis "tidak bisa diambil — perlu dibuat sendiri", plus perkiraan biaya produksinya.
-
-**Batas hak cipta yang perlu kamu pegang.** Mekanik & formula (angka armor, hitstop, rumus rating) boleh
-dipelajari dan **ditulis ulang**; ekspresi (model, tekstur, audio, teks, kode) tidak boleh disalin.
-Selalu catat di log mana angka berasal, supaya jejak clean-room-nya ada.
-
 **Format keluaran.**
 1. Ringkasan 5 baris: apa yang paling berdampak untuk milestone aktif.
 2. Tabel: `Komponen | Sumber (label) | Yang diambil (konsep/angka) | Artefak kita | Biaya |

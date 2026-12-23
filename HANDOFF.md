@@ -21,7 +21,6 @@
 | 2 | Setiap keputusan baru → baris baru di `docs/90-decision-log.md` (tanggal, keputusan, status) |
 | 3 | Pertanyaan yang belum terjawab → `docs/91-open-questions.md` |
 | 4 | Hasil riset game lain → `docs/research/<sistem>-<game>.md` (pisahkan observasi / inferensi / belum diketahui) |
-| 5 | **Riset clean-room:** pelajari desain, jangan salin kode/aset/data game lain. Jangan bongkar proteksi/packer. Jangan jalankan game ber-anti-cheat di bawah debugger/Frida |
 | 6 | **Jangan commit** file hasil ekstrak game, dump, atau evidence REA mentah (`.gitignore` sudah memblokir) |
 | 7 | Proposal PDF berlabel **Rahasia** → **tidak** di-push ke GitHub (hanya skrip pembuatnya) |
 | 8 | Bahasa dokumentasi: Indonesia |
@@ -111,7 +110,7 @@
 ### 4.3 Riset tertunda
 - [x] **AyoDance (statis) — selesai 2026-10-24**: wardrobe + sosial/lobi/rhythm/live-ops (statis) + **observasi manual** (`docs/research/ayodance-*.md`, termasuk `ayodance-observasi.md`). 13 slot, sewa 7/30/permanen, 3 mata uang, room 6+30 terkonfirmasi
 - [ ] **Observasi video LostSaga** (rekam match di LSRebirth): perilaku jatuh ke jurang, guard, gear — untuk validasi, bukan penentu
-- [ ] Format arsip `.iop` LostSaga (opsional; jangan bongkar proteksi)
+- [ ] Format arsip `.iop` LostSaga (opsional)
 
 ### 4.4 Non-teknis
 - [ ] Persetujuan atasan atas proposal (PDF di `proposal/`)

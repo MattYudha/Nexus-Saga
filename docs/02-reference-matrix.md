@@ -24,7 +24,7 @@ Prinsip: pakai metode riset **termurah yang cukup**. Reverse engineering biner h
 4. Spesifikasi versi Nexus Saga
 
 ## Checklist fitur terbukti-pasar (2026-12-07, dari REA AyoDance `list.gul` — 184 root UI)
-OBSERVED: `list.gul` AyoDance mendaftar 184 root UI = peta fitur sosial/ekonomi yang **sudah terbukti laku** di pasar sejenis. Dipakai sebagai **checklist inspirasi untuk roadmap** (bukan target wajib; prioritas tetap ikut roadmap Nexus). Clean-room: yang diambil = *daftar kategori fitur*, bukan layout/aset UI.
+OBSERVED: `list.gul` AyoDance mendaftar 184 root UI = peta fitur sosial/ekonomi yang **sudah terbukti laku** di pasar sejenis. Dipakai sebagai **checklist inspirasi untuk roadmap** (bukan target wajib; prioritas tetap ikut roadmap Nexus).
 
 | Root UI (AyoDance) | Sistem Nexus (padanan) | Status di Nexus |
 |---|---|---|

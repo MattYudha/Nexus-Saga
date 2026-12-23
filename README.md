@@ -280,17 +280,5 @@ python proposal/build_proposal.py proposal/Nexus-Saga-Chronicles-Proposal.pdf
 
 ---
 
-## Etika Riset
-Riset game referensi bersifat **clean-room**:
-- Kami mempelajari **desain dan perilaku**, lalu menulis spesifikasi dan kode sendiri.
-- **Tidak** menyalin kode, aset, atau data milik pihak lain.
-- **Tidak** membongkar proteksi, packer, atau enkripsi.
-- **Tidak** menjalankan game ber-anti-cheat di bawah debugger.
-- **Tidak** menyentuh server resmi.
-
-Engine open-source (Ikemen GO, DDNet) dipelajari dari source code publiknya.
-
----
-
 ## Lisensi
 Belum ada lisensi open-source. Secara default, seluruh hak cipta atas isi repositori ini dimiliki oleh pemilik repositori. Nama dan merek game referensi (AyoDance, LostSaga, Roblox, Dota 2, Mobile Legends) adalah milik pemiliknya masing-masing dan disebut hanya sebagai referensi desain.

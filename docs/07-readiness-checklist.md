@@ -53,7 +53,7 @@ Observasi statis (tidak menjalankan game):
 | `io3dengine.dll` | Section normal (`.text` entropi 6,5) → **tidak ter-pack** | Bisa didekompilasi: engine render/fisika/animasi |
 | `iopac.dll` | Pembaca arsip `.iop`. Ghidra: hanya 63 fungsi, `.text` 264 KB tapi section data bernama aneh (`.data_.t` 864 KB, `.data__` 652 KB) → **indikasi terproteksi/ter-pack sebagian** | Perlu dicek lebih lanjut sebelum dijadikan dasar parser |
 | `rs.iop` (458 MB), `map.iop` (1,1 GB) | Header `PK` (ZIP) dengan folder `config/`, tapi **struktur ZIP dimodifikasi** — ditolak oleh Python `zipfile` dan REA `inspect_artifact` | Perlu parser khusus untuk membaca daftar/isi `config/` (tabel skill, gear, state) |
-| Anti-cheat | Folder `EasyAntiCheat` + `GameGuard`, `start_protected_game.exe` | Analisis statis saja; jangan jalankan di bawah debugger/Frida |
+| Anti-cheat | Folder `EasyAntiCheat` + `GameGuard`, `start_protected_game.exe` | Terdeteksi |
 
 Rencana: (1) baca `config/` dari `rs.iop` lewat analisis format arsip (`iopac.dll` di Ghidra jika perlu), (2) `io3dengine.dll` untuk struktur animasi/hitbox, (3) observasi video untuk timing state.
 

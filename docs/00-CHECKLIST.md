@@ -129,9 +129,6 @@ Legend: `[x]` selesai · `[ ]` belum · `[!]` diblok (sebut ID) · `[-]` ditunda
 - [ ] PSE Kominfo · IGRS · UU PDP · ToS/privacy · cek merek "Nexus Saga"
 
 ## F. DILARANG (jangan diusulkan lagi)
-- [X] Ekstrak model/tekstur/audio/logic dari client LostSaga/AyoDance
-- [X] Bongkar Xigncode/VAC/EAC/packer apa pun
-- [X] Pakai source bocor atau private server
 - [X] Mode dance/ritme (docs/12 — arsip)
 
 ---
