@@ -219,21 +219,25 @@ Contoh: `POST /api/admin/events {"kind":"DoubleGold","title":"Gold x2","endsAt":
 
 ---
 
-## F8 — STREET ROOM (room browser)
+## F8 — STREET ROOM (room browser) — ✅ DONE 2026-12-23 (`0fcf407`)
 🔗 docs/24 §10a (T3-5, K-13: 1v1–3v3, tanpa MMR) · docs/14 §4b label schema · research/photon-backend-analysis.md §2B · BOARD NX-28
 
 **Backend**
-- [ ] Perluas `Room`: `Name, IsPublic, PasswordHash?, Size(1v1|2v2|3v3), State(waiting|starting|in_battle), Region`
-- [ ] `GET /api/rooms/browse?mode=&size=&hasSlot=` · `POST /api/rooms/{id}/join {password?}` · random-join
-- [ ] Reward Street = XP + Gold (rate-limit + anti-AFK, E-D2), tanpa rating
-- [ ] Tes: browse, password salah ditolak, room penuh
+- [x] Perluas `Room`: `Name, IsPublic, PasswordHash?, Size(1v1|2v2|3v3), State(waiting|starting|in_battle), Region`
+- [x] `GET /api/rooms/browse?mode=&size=&hasSlot=` · `POST /api/rooms/{id}/join {password?}` · random-join
+- [x] Reward Street = XP + Gold (rate-limit + anti-AFK, E-D2), tanpa rating
+- [x] Tes: browse, password salah ditolak, room penuh
 
 **Klien**
-- [ ] Layar **STREET ROOM**: daftar room (nama, mode, slot, kunci), filter, BUAT ROOM (nama/ukuran/password), MASUK, ACAK
-- [ ] Hapus `btn-street` dari SoonButtons
+- [x] Layar **STREET ROOM**: daftar room (nama, mode, slot, kunci), filter, BUAT ROOM (nama/ukuran/password), MASUK, ACAK
+- [x] Hapus `btn-street` dari SoonButtons
 - ⚠️ Pertandingan N-manusia butuh **T-09 / R-3** (Photon multi-klien) — UI browse+kumpul bisa duluan, START menunggu R-3
 
 **Verifikasi:** 2 akun: A buat room publik → B lihat di daftar & masuk
+- ✅ API live 2 akun: B melihat room A, password salah 403, benar masuk; match 1v1 → Gold +40/+20, rating tetap; 6 pemain berebut 1 slot → 1 masuk. Backend 189/189.
+- ✅ Unity Play: daftar, filter, buat (dialog), password salah/benar, layar room, START → klien masuk match Photon `nx-street-*` sampai pilih hero; console 0 error.
+- ⏳ Belum diuji: dua klien Unity sungguhan bertanding sampai selesai. 2v2/3v3 baru bisa berkumpul (START menunggu R-3).
+- Aturan hadiah: kalah AFK (forfeit) = 0 Gold/XP; maks 20 match berhadiah per pemain per 60 menit (`Game:StreetRewardsPerHour`, 0 = tanpa batas).
 
 ---
 
